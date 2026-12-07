@@ -98,7 +98,7 @@ label.check{display:inline-flex; align-items:center; gap:var(--s2); min-height:v
 #sidebar{width:var(--side); min-width:var(--side); background:var(--soft); border-right:1px solid var(--line); overflow-y:auto; padding:var(--s3) var(--s4) var(--s5);}
 #sidebar h2{font-family:var(--f-head); font-size:var(--fs); color:var(--accent-text); margin:var(--s5) 0 var(--s2); padding-bottom:var(--s1); border-bottom:2px solid var(--line);}
 #sidebar h2:first-child{margin-top:0;}
-#boardList{list-style:none; display:flex; flex-direction:column; gap:2px;}
+#boardList{list-style:none; display:flex; flex-direction:column; gap:var(--s1);}
 #boardList button{width:100%; min-height:var(--tap); font:inherit; display:flex; align-items:center; gap:var(--s2); padding:0 var(--s2); border:1px solid transparent; border-radius:var(--r-sm); background:transparent; color:var(--ink); cursor:pointer; text-align:left;}
 #boardList button:hover{background:var(--accent-bg);}
 #boardList button[aria-pressed=true]{background:var(--accent-bg); border-color:var(--accent); font-weight:700;}
@@ -233,7 +233,8 @@ table.tbl td.r{text-align:right;}
   nav.tabs .long{display:none;}
   nav.tabs button{padding:0 var(--s3);}
 }
-@media (max-width: 760px){ #toast{bottom:var(--s4);} }
+@media (max-width: 1000px){ #toast{top:68px; bottom:auto; transform:translate(-50%,-12px);} #toast.on{transform:translate(-50%,0);} }
+@media (max-width: 760px){ #toast{top:112px; width:calc(100% - 32px);} }
 .legend{font-size:var(--fs-sm); color:var(--sub); margin-top:var(--s2);}
 
 /* ===== せまい画面 ===== */
@@ -247,7 +248,7 @@ table.tbl td.r{text-align:right;}
   nav.tabs .long{display:none;}
   header .actions button{padding:0 var(--s2);}
   #tab-design.on{flex-direction:column; overflow-y:auto;}
-  #viewport{flex:none; height:62vh; min-height:380px;}
+  #viewport{flex:none; height:50vh; min-height:300px;}
   #vbar{padding:var(--s1) var(--s2); gap:var(--s1) var(--s2);}
   #sidebar{width:100%; min-width:0; border-right:none; border-top:1px solid var(--line); overflow:visible; order:2;}
   .padpane{padding:var(--s3) var(--s3) var(--s6);}
@@ -277,6 +278,7 @@ table.tbl td.r{text-align:right;}
   #pParts tr{break-inside:avoid;}
   .ps-page h2{break-after:avoid;}
   #pParts td.l{text-align:left;}
+  #pParts.dense{font-size:9pt;} #pParts.dense th, #pParts.dense td{padding:.4mm 1.5mm;}
 }
 </style>
 </head>
@@ -332,7 +334,7 @@ table.tbl td.r{text-align:right;}
         </div>
         <p class="hint">置く場所の大きさ（わかれば）。入れると、こえる案に知らせが出ます。</p>
         <label class="check"><input type="checkbox" id="kmRound" checked>角を丸くする（手ざわりがやさしい）</label>
-        <label class="check"><input type="checkbox" id="kmBack" checked>本立て・棚に背板をつける（細い材料の桟）</label>
+        <label class="check"><input type="checkbox" id="kmBack" checked>本立て・棚に背板をつける（細い板を横にわたす）</label>
         <label class="check"><input type="checkbox" id="kmHandle" checked>深い箱には持ち手の穴をあける</label>
       </details>
       <button class="btn primary wide" id="kmGo" style="margin-top:var(--s2)">設計案をつくる</button>
@@ -466,7 +468,7 @@ table.tbl td.r{text-align:right;}
       <div class="grp"><button class="btn icon-btn" id="btnZoomIn" aria-label="拡大">＋</button><button class="btn icon-btn" id="btnZoomOut" aria-label="縮小">－</button><button class="btn" id="btnFit">全体を見る</button></div>
       <div class="grp" id="moveGrp" hidden><span class="unit">選んだ板を</span><button class="btn" id="btnUp">上へ</button><button class="btn" id="btnDown">下へ</button></div>
       <label class="grp">組み立て⇔分解<input type="range" id="explode" min="0" max="100" value="0"></label>
-      <label class="check"><input type="checkbox" id="chkNails" checked>くぎの位置 ⊕</label>
+      <label class="check"><input type="checkbox" id="chkNails" checked>くぎの位置を見せる</label>
     </div>
   </section>
 </div>
@@ -568,7 +570,7 @@ table.tbl td.r{text-align:right;}
       <h3>設計データの保存・読み込み</h3>
       <p class="hint card-lead">続きを別のパソコンでするときや、先生に出すときに。</p>
       <div class="row">
-        <button class="btn" id="btnSaveJson">ファイルに保存（.json）</button>
+        <button class="btn" id="btnSaveJson">作品をファイルに保存</button>
         <button class="btn" id="btnLoadJson">ファイルから読み込む</button>
         <input type="file" id="fileJson" accept=".json,application/json" hidden aria-label="設計データのファイル">
       </div>
@@ -1018,7 +1020,7 @@ function kmBackSlats(m, W, H, shelfYs, si, opt, why){
     k=Math.min(2,list.length);
   }
   for(const c of list.slice(0,k)) m.add(c[0],0,c[1],-t,W,sh,t);
-  why.push(`背板：厚さ${fmt(t)}×幅${fmt(sh)}の細い材料を後ろに${k}本（箱のゆがみを止め、物が後ろに落ちない）`+(!forced && k<list.length?`。材料に入るのは${k}本まで`:""));
+  why.push(`背板：厚さ${fmt(t)}×幅${fmt(sh)}の${si.widths.some(w=>Math.abs(w-sh)<=0.5)?"細い材料":"板（はばの広い材料から縦に切る）"}を後ろに${k}本（箱のゆがみを止め、物が後ろに落ちない）`+(!forced && k<list.length?`。材料に入るのは${k}本まで`:""));
 }
 function kmStand(items, si, opt){
   const t=si.t, out=[];
@@ -1068,7 +1070,7 @@ function kmLay(items, si, opt, deep, parts){
   const flat=it=>it.t*4 <= Math.min(it.w,it.l);
   const hCap = deep ? Math.max(60, si.maxW-10) : 30;
   const per = it => flat(it) ? Math.max(1, Math.min(it.c, Math.floor((hCap-10)/it.t))) : 1;
-  const comps=items.map(it=>{ const k=per(it), cols=Math.ceil(it.c/k); return {it, k, cols, cw:c5(cols*it.w+10), cl:c5(it.l+10)}; });
+  const comps=items.map(it=>{ const k0=per(it), cols=Math.ceil(it.c/k0), k=Math.ceil(it.c/cols); return {it, k, cols, cw:c5(cols*it.w+10), cl:c5(it.l+10)}; });
   const tmax=Math.max(...items.map(it=>it.t));
   const stackH=Math.max(...comps.map(c=>c.k*c.it.t));
   const h0 = deep ? Math.max(60, c5(Math.max(tmax*2, stackH)+20)) : Math.max(25, c5(Math.max(tmax,stackH)+10));
@@ -1114,11 +1116,7 @@ function kmProposals(){
   const km=state.km, si=kmStockInfo();
   const items=km.items.filter(it=>it.c>0 && it.w>0 && it.l>0 && it.t>0);
   if(!items.length || !(si.maxW>0)) return [];
-  let list;
-  if(km.how==="stand") list=kmStand(items, si, km);
-  else if(km.how==="tray") list=[kmLay(items,si,km,false,true), kmLay(items,si,km,true,true), kmLay(items,si,km,false,false)];
-  else list=[kmLay(items,si,km,true,true), kmLay(items,si,km,true,false), kmLay(items,si,km,false,true)];
-  return list.map(p=>{
+  const finish=p=>{
     const before=p.boards.length;
     p.boards=kmSplitWide(p.boards, si);
     if(p.boards.length>before) p.why.push(`材料の幅 ${fmt(si.maxW)}mm より広い板は、何枚かに分けて並べます（はぎ合わせ）`);
@@ -1130,7 +1128,22 @@ function kmProposals(){
                                 : `角の丸み：この形は、どの角にもほかの板がつくので丸めていません`);
     }
     return kmEval(p, si);
-  }).sort((a,b)=>(b.ok-a.ok));
+  };
+  if(km.how==="stand") return kmStand(items, si, km).map(finish).sort((a,b)=>(b.ok-a.ok));
+  // 物の向き（よこ・たて）を入れかえた置き方も試し、材料に入る・板の少ない・小さいほうを使う
+  const rot=items.map(it=>({...it, w:it.l, l:it.w}));
+  const vol=p=>p.size[0]*p.size[1]*p.size[2];
+  const lay=(deep,parts)=>{
+    const a=finish(kmLay(items,si,km,deep,parts)), b=finish(kmLay(rot,si,km,deep,parts));
+    const longest=p=>Math.max(...p.size);
+    const useB = (b.ok&&!a.ok) || (b.ok===a.ok && (b.ok
+      ? (b.boards.length<a.boards.length && longest(b)<=longest(a)*1.6) || (b.boards.length===a.boards.length && vol(b)<vol(a)-1)
+      : b.unplaced.length<a.unplaced.length || (b.unplaced.length===a.unplaced.length && vol(b)<vol(a)-1)));
+    if(useB) b.why.unshift("物を横向き（よこ・たてを入れかえ）に置くと、材料の幅に入りやすいので、その向きにしました");
+    return useB ? b : a;
+  };
+  const list = km.how==="tray" ? [lay(false,true), lay(true,true), lay(false,false)] : [lay(true,true), lay(true,false), lay(false,true)];
+  return list.sort((a,b)=>(b.ok-a.ok));
 }
 // 材料に入るか・置く場所に入るかを調べる
 function kmEval(p, si){
@@ -1139,7 +1152,7 @@ function kmEval(p, si){
   state.boards=saved;
   p.size=[0,1,2].map(a=>round1(bb.max[a]-bb.min[a]));
   p.unplaced=res.unplaced.map(q=>q.name);
-  p.rip=res.parts.filter(q=>!si.widths.some(w=>Math.abs(w-q.w)<=0.5)).length;   // 材料の幅と合わない板＝縦びきが要る
+  p.rip=res.rip;   // 木取り図で、材料の幅と合わない取り方の板＝縦びきが要る
   p.ok = p.unplaced.length===0;
   const pl=state.km.place, warn=[];
   [["w",0,"幅"],["h",1,"高さ"],["d",2,"奥行き"]].forEach(([k,a,nm])=>{ if(pl[k] && p.size[a]>pl[k]) warn.push(`置く場所の${nm} ${fmt(pl[k])}mm をこえます（${fmt(p.size[a])}mm）`); });
@@ -1168,6 +1181,8 @@ function refreshKmUI(){
   $("kmRound").checked=km.round; $("kmHandle").checked=km.handle; $("kmBack").checked=km.back;
 }
 let kmLast=[];
+// 材料が変わったら、出ている案（まだ選んでいないもの）は作りなおしてもらう
+function kmStockChanged(){ if($("kmResult").querySelector(".km-card")) kmClear(); }
 function kmClear(){ $("kmResult").innerHTML=""; $("kmGo").classList.add("primary"); $("kmGo").textContent="設計案をつくる"; }
 function kmRender(){
   const box=$("kmResult");
@@ -1195,7 +1210,7 @@ function kmRender(){
       <div class="km-h"><b>案${"ABC"[i]}　${esc(p.title)}</b><span class="km-tags">${i===best?`<span class="km-best">おすすめ</span>`:""}<span class="badge ${p.ok?"ok":"ng"}">${p.ok?"✓ 材料で作れる":"✕ 材料が足りない"}</span></span></div>
       <canvas width="600" height="300" data-i="${i}" aria-label="案${"ABC"[i]}の形"></canvas>
       <div class="km-size num">幅${fmt(p.size[0])}×高さ${fmt(p.size[1])}×奥行き${fmt(p.size[2])}mm<span>板${p.boards.length}枚</span></div>
-      <div class="hint">${esc(p.good)}　${p.rip?`のこぎりで縦に切る板 ${p.rip}枚`:"縦に切る板なし（材料の幅のまま使える）"}</div>
+      <div class="hint">${esc(p.good)}　${p.rip?`のこぎりで縦に切る板 ${p.rip}枚`:"縦に切る板なし（材料の幅のまま使える）"}${state.km.round && !p.boards.some(b=>b.r>0&&b.rc&&b.rc.some(Boolean)) ? "　角の丸み：どの角にも板がつくのでなし" : ""}</div>
       ${p.ok?"":`<div class="warnbox ng" style="display:block">入らない板：${esc(p.unplaced.join("、"))}<br>→ 数を減らすか、3 木取り図 で材料を足そう</div>`}
       ${p.warn.map(w=>`<div class="warnbox" style="display:block">${esc(w)}</div>`).join("")}
       <details><summary>どうしてこの大きさ？</summary><ul>${p.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></details>
@@ -1256,7 +1271,7 @@ $("kmItems").addEventListener("change", e=>{
   kmClear(); saveLS();
 });
 $("kmItems").addEventListener("click", e=>{ const b=e.target.closest("[data-del]"); if(!b) return; state.km.items.splice(+b.dataset.del,1); refreshKmUI(); kmClear(); saveLS(); });
-$("kmAddItem").addEventListener("click", ()=>{ if(state.km.items.length>=6) return; state.km.items.push(kmItemFrom(state.km.how==="stand"?"bunko":"keshi",1)); refreshKmUI(); saveLS(); $("kmK"+(state.km.items.length-1)).focus(); });
+$("kmAddItem").addEventListener("click", ()=>{ if(state.km.items.length>=6) return; state.km.items.push(kmItemFrom(state.km.how==="stand"?"bunko":"keshi",1)); kmClear(); refreshKmUI(); saveLS(); $("kmK"+(state.km.items.length-1)).focus(); });
 for(const f of ["w","h","d"]) $("kmP"+f).addEventListener("change", ()=>{ const v=parseFloat($("kmP"+f).value); state.km.place[f]=(isFinite(v)&&v>0)?clamp(v,30,3000):""; if(state.km.place[f]!=="" && state.km.place[f]!==v) { $("kmP"+f).value=state.km.place[f]; toast(`置く場所は 30〜3000mm で入れよう（${state.km.place[f]}mm にしました）`); } kmClear(); saveLS(); });
 $("kmRound").addEventListener("change", ()=>{ state.km.round=$("kmRound").checked; kmClear(); saveLS(); });
 $("kmHandle").addEventListener("change", ()=>{ state.km.handle=$("kmHandle").checked; kmClear(); saveLS(); });
@@ -1297,7 +1312,25 @@ function stretchBoards(src, a, newE){
       return;
     }
     const lo=mapEnd(o[K]), hi=mapEnd(o[K]+o[S]); out[i][K]=lo; out[i][S]=r05(hi-lo); });
-  for(const b of out) if(b.r>0){ const pf=boardProfile(b); b.r=Math.min(b.r, Math.floor(Math.min(pf.w,pf.h)/2)); }
+  // はぎ合わせの板（名前が「…（1/3）」など）は、合計の幅に合わせて材料の幅ずつに分け直す
+  const maxW=Math.max(0,...state.stock.map(st=>st.w));
+  const groups=new Map();
+  src.forEach((o,i)=>{ const mm=/^(.*)（(\d+)\/(\d+)）$/.exec(o.name||""); if(!mm||thin(o)) return; const g=groups.get(mm[1])||[]; g.push(i); groups.set(mm[1],g); });
+  for(const [nm,idx] of groups){
+    if(idx.length<2 || !(maxW>0)) continue;
+    idx.sort((p,q)=>src[p][K]-src[q][K]);
+    if(idx.some((k,m)=>m>0 && Math.abs(src[k][K]-(src[idx[m-1]][K]+src[idx[m-1]][S]))>0.6)) continue;   // この向きに並んで分かれた板だけ
+    const lo=out[idx[0]][K], hi=Math.max(...idx.map(k=>out[k][K]+out[k][S])), tot=r05(hi-lo);
+    let n2=Math.ceil(tot/maxW-1e-6); if(n2>idx.length) continue;
+    const rest=tot-maxW*(n2-1);
+    const ws = n2===1 ? [tot] : rest>=30 ? [...Array(n2-1).fill(maxW), r05(rest)] : Array(n2).fill(0).map((_,k)=>k<n2-1?Math.floor(tot/n2*2)/2:r05(tot-Math.floor(tot/n2*2)/2*(n2-1)));
+    let off=lo;
+    idx.forEach((k,m)=>{ const b=out[k];
+      if(m<n2){ b[K]=off; b[S]=ws[m]; off+=ws[m]; b.name = n2===1 ? nm : `${nm}（${m+1}/${n2}）`; delete b.gone; }
+      else { b.gone=true; b[K]=hi; b[S]=0; }
+    });
+  }
+  for(const b of out) if(b.r>0 && !b.gone){ const pf=boardProfile(b); b.r=Math.min(b.r, Math.floor(Math.min(pf.w,pf.h)/2)); }
   src.forEach((o,i)=>{
     const b=out[i]; if(!b.hole) return;
     const p0=boardProfile(o), p1=boardProfile(b);
@@ -1306,20 +1339,21 @@ function stretchBoards(src, a, newE){
     if(p1.h!==p0.h){ const c=o.hole.v+o.hole.h/2; if(Math.abs(c-p0.h/2)<1) b.hole.v=r05((p1.h-b.hole.h)/2); else if(c>p0.h/2) b.hole.v += p1.h-p0.h; }
     clampHole(b);
   });
-  return out;
+  return out.filter(b=>!b.gone);
 }
 // base＝のばす前の板。厚さの向きの板どうしの内のりは20mm（もとがせまければもとのまま）、ほかの板の長さは30mm（同）より小さくしない
 function boardsOK(bs, a, base){
   const S=["sx","sy","sz"][a], K=["x","y","z"][a];
+  if(base){ const bm=new Map(base.map(b=>[b.id,b])); base=bs.map(b=>bm.get(b.id)||b); }   // のばしたあとの板と、もとの板を id で対応させる
   const thin=b=>b[S] <= Math.min(b.sx,b.sy,b.sz)+0.01;
-  for(let i=0;i<bs.length;i++){ const b=bs[i];
+  for(let i=0;i<bs.length;i++){ const b=bs[i]; if(b.gone) continue;
     if(!(b.sx>=1&&b.sy>=1&&b.sz>=1) || b.sx>2000||b.sy>2000||b.sz>2000) return false;
     if(base && !thin(base[i]) && b[S] < Math.min(30, base[i][S])-0.01) return false; }
   if(base){
     const o2=(p,q,k)=>Math.min(p[k]+p[["sx","sy","sz"][["x","y","z"].indexOf(k)]], q[k]+q[["sx","sy","sz"][["x","y","z"].indexOf(k)]]) - Math.max(p[k],q[k]);
     const others=["x","y","z"].filter(k=>k!==K);
     for(let i=0;i<bs.length;i++) for(let j=0;j<bs.length;j++){
-      if(i===j || !thin(base[i]) || !thin(base[j])) continue;
+      if(i===j || bs[i].gone || bs[j].gone || !thin(base[i]) || !thin(base[j])) continue;
       const A0=base[i], B0=base[j];
       if(B0[K] < A0[K]+A0[S]-0.01) continue;                 // B が A のうしろ側にあるときだけ
       if(others.some(k=>o2(A0,B0,k)<=0.5)) continue;          // 向かい合っていない
@@ -1333,7 +1367,7 @@ function boardsOK(bs, a, base){
   }
   return true;
 }
-function fitsStock(bs){ const saved=state.boards; state.boards=bs; try{ return computeCutting().unplaced.length===0; } finally{ state.boards=saved; } }
+function fitsStock(bs){ const saved=state.boards; state.boards=bs.filter(b=>!b.gone); try{ return computeCutting().unplaced.length===0; } finally{ state.boards=saved; } }
 function extentOf(bs,a){ const K=["x","y","z"][a], S=["sx","sy","sz"][a]; return Math.max(...bs.map(b=>b[K]+b[S]))-Math.min(...bs.map(b=>b[K])); }
 // 作れる範囲（最小〜最大）。最大は材料に入る大きさまで
 function sizeRange(a){
@@ -1344,12 +1378,12 @@ function sizeRange(a){
   const fitsNow=fitsStock(base);
   const good=v=>{ const bs=stretchBoards(base,a,v); return boardsOK(bs,a,base) && (!fitsNow || fitsStock(bs)); };
   let lo=Math.floor(E);
-  while(lo-1>=1 && good(lo-1)) lo--;
+  while(lo-1>=1 && okAt(lo-1)) lo--;
   let hi=Math.floor(E);
   if(fitsNow){ const cap=Math.min(2000, Math.floor(E+kmStockInfo().maxLen*2+10)); while(hi+1<=cap && good(hi+1)) hi++; }
   return {E:round1(E), lo, hi:Math.max(lo,hi), fitsNow};
 }
-let szBase=null, szTimer=0, szRanges=[null,null,null], szUndoAt=0;
+let szBase=null, szTimer=0, szRanges=[null,null,null], szUndoAt=0, szUndoAxis=-1, szUndoLen=-1;
 function refreshSizeUI(){
   clearTimeout(szTimer);
   szTimer=setTimeout(()=>{
@@ -1371,7 +1405,7 @@ function applySize(a, v, live){
   const r=szRanges[a]; if(!r) return;
   v=clamp(r05(v), r.lo, r.hi);
   if(szBase && szBase.axis!==a){ szBase=null; }
-  if(!szBase){ if(Date.now()-szUndoAt>1500) pushUndo(); szUndoAt=Date.now(); szBase=state.boards.map(b=>JSON.parse(JSON.stringify(b))); szBase.axis=a; }
+  if(!szBase){ if(Date.now()-szUndoAt>1500 || szUndoAxis!==a || undoStack.length!==szUndoLen) pushUndo(); szUndoAt=Date.now(); szUndoAxis=a; szUndoLen=undoStack.length; szBase=state.boards.map(b=>JSON.parse(JSON.stringify(b))); szBase.axis=a; }
   state.boards=stretchBoards(szBase, a, v);
   $("szR"+a).value=v; $("szN"+a).value=v;
   updateAll(true);
@@ -1384,7 +1418,7 @@ for(let a=0;a<3;a++){
     const v=parseFloat($("szN"+a).value), r=szRanges[a]; if(!r) return;
     if(!isFinite(v)){ $("szN"+a).value=r.E; return; }
     if(v>r.hi) toast(`材料で作れるのは ${r.hi}mm までです。${r.hi}mm にしました`);
-    else if(v<r.lo) toast(`板がぶつかるので ${r.lo}mm より小さくできません`);
+    else if(v<r.lo) toast(`中の板どうしがせまくなりすぎるので、${r.lo}mm より小さくできません`);
     applySize(a, v, false);
   });
   $("szM"+a).addEventListener("click", ()=>{ const r=szRanges[a]; if(!r) return; applySize(a, r.hi, false); toast(`材料で作れる最大の ${r.hi}mm にしました`); });
@@ -1474,6 +1508,7 @@ $("edR").addEventListener("input", ()=>{
   if(!editSession){ pushUndo(); editSession=true; }
   b.r=v;
   updateAll(true);
+  $("edRCrow").querySelectorAll(".edRC").forEach(ch=>{ const lab=ch.parentElement, j=cornerJoined(b,+ch.dataset.ci,b.r); let sm=lab.querySelector(".joined"); if(j&&!sm){ sm=document.createElement("small"); sm.className="joined"; sm.textContent="板がつく"; lab.appendChild(sm);} else if(!j&&sm) sm.remove(); });
 });
 $("edR").addEventListener("change", ()=>{ editSession=false; const b=selBoard(); $("edR").removeAttribute("aria-invalid"); if(b) $("edR").value=b.r||0; });
 // 角の名前は板の向き（厚さ方向）によって変わる
@@ -1535,19 +1570,16 @@ function refreshHoleUI(b){
 // 角 ci のまわり（半径 r の四角）に、ほかの板がふれているか。ふれている角は丸めない
 function cornerJoined(b, ci, r, boards){
   const prof=boardProfile(b), a=prof.a, [au,av]=prof.ax;
-  const mn=[b.x,b.y,b.z], mx=[b.x+b.sx,b.y+b.sy,b.z+b.sz];
-  const lo=mn.slice(), hi=mx.slice(), rr=Math.max(r||0, 5);
-  if(ci&1) lo[au]=mx[au]-rr; else hi[au]=mn[au]+rr;
-  if(ci&2) lo[av]=mx[av]-rr; else hi[av]=mn[av]+rr;
+  const mn=[b.x,b.y,b.z], mx=[b.x+b.sx,b.y+b.sy,b.z+b.sz], R=Math.max(r||0, 5);
   return (boards||state.boards).some(o=>{
-    if(o===b || o.id===b.id) return false;
+    if(o===b || o.id===b.id || o.gone) return false;
     const omn=[o.x,o.y,o.z], omx=[o.x+o.sx,o.y+o.sy,o.z+o.sz];
-    let touch=0;
-    for(let k=0;k<3;k++){
-      if(omx[k] < lo[k]-0.5 || omn[k] > hi[k]+0.5) return false;
-      if(Math.min(omx[k],hi[k])-Math.max(omn[k],lo[k]) > 0.5) touch++;
-    }
-    return touch>=2;
+    for(let k=0;k<3;k++) if(omx[k] < mn[k]-0.5 || omn[k] > mx[k]+0.5) return false;   // ふれていない
+    // ふれている面（板の厚さの面・ふちの面）があるか：どこか1軸で接しているか重なっている
+    const du = Math.max(0, (ci&1) ? mx[au]-omx[au] : omn[au]-mn[au]);
+    const dv = Math.max(0, (ci&2) ? mx[av]-omx[av] : omn[av]-mn[av]);
+    if(du>=R-0.01 || dv>=R-0.01) return false;
+    return (du-R)*(du-R)+(dv-R)*(dv-R) > R*R-0.5;   // 丸みで切り取る所にかかる
   });
 }
 // 板がつく角の丸みを外す。外した角の名前を返す
@@ -1617,7 +1649,7 @@ $("btnNew").addEventListener("click", ()=>{
   pushUndo();
   state.boards = []; state.sel = null;
   updateAll();
-  toast("板をすべて消しました");
+  toast("板をすべて消しました（「元に戻す」で戻せます）");
 });
 $("btnUndo").addEventListener("click", undo);
 $("btnRedo").addEventListener("click", redo);
@@ -2596,49 +2628,67 @@ $("viewSel").addEventListener("change", ()=>{
 // 材料の幅とちょうど同じ寸法の向き（縦びきしなくてよい）を先に試す。正方形に近い部品だけ90°回してもよい。
 function computeCutting(){
   const kerf = state.kerf;
-  const parts = state.boards.map((b,i)=>{
+  const parts0 = state.boards.map((b,i)=>{
     const d=[b.sx,b.sy,b.sz].sort((a,c)=>a-c);
     return {id:b.id, no:i, name:b.name, t:d[0], w:d[1], l:d[2], color:boardColor(b)};
-  }).sort((a,b)=> b.l-a.l || b.w-a.w);
-  const insts=[];
-  state.stock.forEach((s,si)=>{
-    const c = Math.max(0, Math.round(s.count));
-    for(let i=0;i<c;i++) insts.push({t:s.t,w:s.w,len:s.len,label:`材料${si+1}（${i+1}枚目）　厚さ${fmt(s.t)}×幅${fmt(s.w)}×長さ${fmt(s.len)}`,strips:[],xL:0,xR:s.len,parts:[]});
   });
-  // むだが出ないよう、幅のせまい材料から順に試す
-  const order=[...insts].sort((a,b)=>a.w-b.w);
-  const unplaced=[], placedIds=new Set();
-  for(const p of parts){
-    let placed=false;
-    for(const inst of order){
-      if(Math.abs(inst.t-p.t)>0.11) continue;
-      const cand=[{pw:p.w,pl:p.l,rot:false}];
-      if(Math.abs(p.l-p.w)>1e-6 && p.l/p.w<1.6) cand.push({pw:p.l,pl:p.w,rot:true});
-      const exact=o=>Math.abs(o.pw-inst.w)<=0.5;
-      const orients=[...cand.filter(exact), ...cand.filter(o=>!exact(o))].filter(o=>o.pw<=inst.w+1e-6);
-      for(const o of orients){
-        for(const st of inst.strips){
-          if(o.pl<=st.len+1e-6 && st.yUsed+o.pw<=inst.w+1e-6){
-            inst.parts.push({x:st.x,y:st.yUsed,w:o.pw,l:o.pl,p,rot:o.rot});
-            st.yUsed+=o.pw+kerf; placed=true; break;
+  const mkInsts=()=>{ const insts=[];
+    state.stock.forEach((s,si)=>{
+      const c = Math.max(0, Math.round(s.count));
+      for(let i=0;i<c;i++) insts.push({t:s.t,w:s.w,len:s.len,label:`材料${si+1}（${i+1}枚目）　厚さ${fmt(s.t)}×幅${fmt(s.w)}×長さ${fmt(s.len)}`,strips:[],xL:0,xR:s.len,parts:[]});
+    });
+    return insts; };
+  // 1回ぶんの並べ方。sortBy＝並べる順、shortFirst＝材料の長さを使わない向きを先に
+  const packOnce=(sortBy, shortFirst)=>{
+    const parts=[...parts0].sort(sortBy);
+    const insts=mkInsts();
+    const order=[...insts].sort((a,b)=>a.w-b.w);   // むだが出ないよう、幅のせまい材料から
+    const unplaced=[], placedIds=new Set();
+    for(const p of parts){
+      let placed=false;
+      for(const inst of order){
+        if(Math.abs(inst.t-p.t)>0.11) continue;
+        const cand=[{pw:p.w,pl:p.l,rot:false}];
+        // 90°回す（木目が短い向きになる）のは、ほぼ正方形か、材料の幅ちょうどで縦びきがいらなくなるときだけ
+        const rotOK = Math.abs(p.l-p.w)>1e-6 && (p.l/p.w<1.6 || (Math.abs(p.l-inst.w)<=0.5 && p.l/p.w<2.05));
+        if(rotOK) cand.push({pw:p.l,pl:p.w,rot:true});
+        const exact=o=>Math.abs(o.pw-inst.w)<=0.5;
+        let orients=cand.filter(o=>o.pw<=inst.w+1e-6);
+        orients = shortFirst ? orients.sort((a,b)=>(exact(b)-exact(a)) || (a.pl-b.pl)) : [...orients.filter(exact), ...orients.filter(o=>!exact(o))];
+        for(const o of orients){
+          for(const st of inst.strips){
+            if(o.pl<=st.len+1e-6 && st.yUsed+o.pw<=inst.w+1e-6){
+              inst.parts.push({x:st.x,y:st.yUsed,w:o.pw,l:o.pl,p,rot:o.rot});
+              st.yUsed+=o.pw+kerf; placed=true; break;
+            }
+          }
+          if(placed) break;
+          if(o.pl<=inst.xR-inst.xL+1e-6){
+            // 板の両端から交互に取っていく（余りは真ん中にまとめる）
+            const fromRight = inst.strips.length%2===1;
+            const sx = fromRight ? inst.xR-o.pl : inst.xL;
+            inst.strips.push({x:sx,len:o.pl,yUsed:o.pw+kerf});
+            inst.parts.push({x:sx,y:0,w:o.pw,l:o.pl,p,rot:o.rot});
+            if(fromRight) inst.xR-=o.pl+kerf; else inst.xL+=o.pl+kerf;
+            placed=true; break;
           }
         }
         if(placed) break;
-        if(o.pl<=inst.xR-inst.xL+1e-6){
-          // 板の両端から交互に取っていく（余りは真ん中にまとめる）
-          const fromRight = inst.strips.length%2===1;
-          const sx = fromRight ? inst.xR-o.pl : inst.xL;
-          inst.strips.push({x:sx,len:o.pl,yUsed:o.pw+kerf});
-          inst.parts.push({x:sx,y:0,w:o.pw,l:o.pl,p,rot:o.rot});
-          if(fromRight) inst.xR-=o.pl+kerf; else inst.xL+=o.pl+kerf;
-          placed=true; break;
-        }
       }
-      if(placed) break;
+      if(placed) placedIds.add(p.id); else unplaced.push(p);
     }
-    if(placed) placedIds.add(p.id); else unplaced.push(p);
+    const rip=insts.reduce((a,i)=>a+i.parts.filter(q=>Math.abs(q.w-i.w)>0.5).length,0);
+    const used=insts.reduce((a,i)=>a+(i.len-Math.max(0,i.xR-i.xL)),0);
+    return {insts, unplaced, parts, placedIds, rip, used};
+  };
+  const byL=(a,b)=>b.l-a.l || b.w-a.w, byW=(a,b)=>b.w-a.w || b.l-a.l, byArea=(a,b)=>b.w*b.l-a.w*a.l;
+  let best=null;
+  for(const [sb,sf] of [[byL,false],[byL,true],[byW,false],[byW,true],[byArea,true]]){
+    const r=packOnce(sb,sf);
+    if(!best || r.unplaced.length<best.unplaced.length || (r.unplaced.length===best.unplaced.length && (r.rip<best.rip || (r.rip===best.rip && r.used<best.used-0.01)))) best=r;
+    if(best.unplaced.length===0 && best.rip===0) break;
   }
-  return {insts,unplaced,parts,placedIds};
+  return best;
 }
 
 // 材料ごとの木取り図を描く。list＝描く材料、footer＝木目の説明を入れるか
@@ -2710,10 +2760,11 @@ function buildPrintCut(){
   const res=computeCutting();
   drawPartsTable(res);
   const wrap=$("pCutWrap"); wrap.innerHTML="";
+  $("pParts").classList.toggle("dense", state.boards.length>12);
   const used=res.insts.filter(i=>i.parts.length);
   used.forEach((inst,i)=>{
     const c=document.createElement("canvas"); c.className="cutrow";
-    drawCutRows(c, 680, 3, [inst], i===used.length-1, 0.7);
+    drawCutRows(c, 680, 3, [inst], i===used.length-1, state.boards.length>12 ? 0.5 : 0.7);
     wrap.appendChild(c);
   });
   const unused=res.insts.length-used.length;
@@ -2771,7 +2822,7 @@ function refreshStockTable(){
       inp.removeAttribute("aria-invalid");
       if(!editSession){ pushUndo(); editSession=true; }
       state.stock[+inp.dataset.i][k]=v;
-      drawCutting(); refreshWarns(); saveLS();
+      kmStockChanged(); drawCutting(); refreshWarns(); saveLS();
     });
     inp.addEventListener("change", ()=>{
       editSession=false;
@@ -2783,7 +2834,7 @@ function refreshStockTable(){
   tb.querySelectorAll("button[data-del]").forEach(btn=>{
     btn.addEventListener("click", ()=>{
       pushUndo();
-      state.stock.splice(+btn.dataset.del,1);
+      state.stock.splice(+btn.dataset.del,1); kmStockChanged();
       refreshStockTable(); drawCutting(); refreshWarns(); saveLS();
       toast("材料を消しました（「元に戻す」で戻せます）");
     });
@@ -2792,7 +2843,7 @@ function refreshStockTable(){
 $("btnAddStock").addEventListener("click", ()=>{
   pushUndo();
   const t = state.boards.length ? Math.min(...state.boards.map(b=>Math.min(b.sx,b.sy,b.sz))) : 15;
-  state.stock.push({t, w:150, len:600, count:1});
+  state.stock.push({t, w:150, len:600, count:1}); kmStockChanged();
   refreshStockTable(); drawCutting(); refreshWarns(); saveLS();
 });
 $("kerf").addEventListener("input", ()=>{
@@ -2800,7 +2851,7 @@ $("kerf").addEventListener("input", ()=>{
   if(isNaN(v) || v<0 || v>10){ $("kerf").setAttribute("aria-invalid","true"); return; }
   $("kerf").removeAttribute("aria-invalid");
   if(!editSession){ pushUndo(); editSession=true; }
-  state.kerf=v; drawCutting(); refreshWarns(); saveLS();
+  state.kerf=v; kmStockChanged(); drawCutting(); refreshWarns(); saveLS();
 });
 $("kerf").addEventListener("change", ()=>{
   editSession=false;
