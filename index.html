@@ -247,7 +247,7 @@ table.tbl td.r{text-align:right;}
   nav.tabs .long{display:none;}
   header .actions button{padding:0 var(--s2);}
   #tab-design.on{flex-direction:column; overflow-y:auto;}
-  #viewport{flex:none; height:72vh; min-height:420px;}
+  #viewport{flex:none; height:62vh; min-height:380px;}
   #vbar{padding:var(--s1) var(--s2); gap:var(--s1) var(--s2);}
   #sidebar{width:100%; min-width:0; border-right:none; border-top:1px solid var(--line); overflow:visible; order:2;}
   .padpane{padding:var(--s3) var(--s3) var(--s6);}
@@ -459,7 +459,7 @@ table.tbl td.r{text-align:right;}
       </div>
       <button class="btn icon-btn" id="btnHelp" aria-expanded="false" aria-controls="helpPanel" title="操作のしかた">？</button>
       <div id="helpPanel" role="dialog" aria-label="操作のしかた"></div>
-      <div class="empty" id="emptyStage" hidden><b>まだ板がありません</b><span>困りごとから設計案をつくるか、形を選んで板を作ろう。</span><button class="btn primary" id="emptyStageBtn">設計案をつくる</button></div>
+      <div class="empty" id="emptyStage" hidden><b>まだ板がありません</b><span>困りごとから設計案をつくるか、形を選んで板を作ろう。</span><button class="btn" id="emptyStageBtn">設計案をつくる</button></div>
     </div>
     <div id="vbar">
       <div id="dimInfo"><span id="dimText" class="num"></span></div>
@@ -954,6 +954,7 @@ function sanitizeKm(d){
   if(d.place && typeof d.place==="object") for(const f of ["w","h","d"]){ const v=Number(d.place[f]); km.place[f] = (isFinite(v)&&v>0) ? clamp(v,30,3000) : ""; }
   km.round = d.round!==false; km.handle = d.handle!==false; km.back = d.back!==false;
   if(typeof d.autoName==="string") km.autoName=d.autoName.slice(0,30);
+  if(typeof d.autoPurpose==="string") km.autoPurpose=d.autoPurpose.slice(0,80);
   return km;
 }
 state.km = kmDefault();
@@ -984,14 +985,16 @@ function kmSplitWide(bs, si){
     const sm = b[S[ax[0]]] <= b[S[ax[1]]] ? ax[0] : ax[1];
     const size=b[S[sm]];
     if(si.maxW>0 && size>si.maxW+0.01){
-      const n=Math.ceil(size/si.maxW), piece=Math.floor(size/n*2)/2;
-      for(let i=0;i<n;i++){
+      // 材料の幅そのままの板を使い、のこりを1枚に（のこりが細すぎるときは同じ幅に分ける）
+      const n=Math.ceil(size/si.maxW), rest=size-si.maxW*(n-1);
+      const ws = rest>=30 ? [...Array(n-1).fill(si.maxW), rest] : Array(n).fill(Math.floor(size/n*2)/2).map((w,i,arr)=> i===n-1 ? size-w*(n-1) : w);
+      let off=0;
+      ws.forEach((w,i)=>{
         const nb={...b, id:id++, name:`${b.name}（${i+1}/${n}）`.slice(0,30), rc:[0,0,0,0], r:0};
         delete nb.hole;
-        nb[K[sm]] = b[K[sm]] + piece*i;
-        nb[S[sm]] = i===n-1 ? size-piece*(n-1) : piece;
+        nb[K[sm]] = b[K[sm]] + off; nb[S[sm]] = w; off+=w;
         out.push(nb);
-      }
+      });
       b._split=n;
     }else out.push({...b, id:id++});
   }
@@ -1024,8 +1027,8 @@ function kmStand(items, si, opt){
   const inner=c5(T*1.1+10);
   const sumLine=`並べる厚さの合計：${items.map(it=>`${fmt(it.t)}mm×${it.c}`).join("＋")} ＝ ${fmt(T)}mm`;
   let D=c5(wmax+10), dLine;
-  if(D>si.maxW){ dLine=`奥行き：もののよこ ${fmt(wmax)}mm＋10 は材料の幅 ${fmt(si.maxW)}mm をこえるので ${fmt(si.maxW)}mm（少し前に出ます）`; D=si.maxW; }
-  else { const D2=snapW(D,si,25); dLine=`奥行き：もののよこ ${fmt(wmax)}mm＋ゆとり10 → ${fmt(D2)}mm`+(D2!==D?"（材料の幅に合わせると縦びきしなくてよい）":""); D=D2; }
+  if(D>si.maxW){ dLine=`奥行き：もののよこ ${fmt(wmax)}mm＋10 は材料の幅 ${fmt(si.maxW)}mm をこえるので ${fmt(si.maxW)}mm（${fmt(wmax-si.maxW)}mmほど前に出ます）`; D=si.maxW; }
+  else { const D2=snapW(D,si,40); dLine=`奥行き：もののよこ ${fmt(wmax)}mm＋ゆとり10 → ${fmt(D2)}mm`+(D2!==D?"（材料の幅に合わせると縦びきしなくてよい）":""); D=D2; }
   D=Math.max(D,60);
   if(opt.back) dLine+=`。背板をつけると全体の奥行きは＋${fmt(t)}mm`;
   // 案：本立て（上があいている）
@@ -1035,7 +1038,7 @@ function kmStand(items, si, opt){
     m.add("底板",t,0,0,inner,t,D);
     if(opt.round){ const r=Math.max(5,Math.min(30,c5(Math.min(H,D)/5))); for(const s of [sl,sr]){ s.r=r; s.rc=[0,1,0,1]; } }
     const why=[sumLine, `内のりの幅：${fmt(T)}×1.1（取り出すゆとり）＋10 ≒ ${inner}mm`, `幅：内のり ${inner}＋板の厚さ ${fmt(t)}×2 ＝ ${fmt(W)}mm`,
-        `高さ：もののたて ${fmt(hmax)}mm の6割 ≒ ${H}mm（立てた物をささえる高さ）`, dLine];
+        (H>c5(hmax*0.6) ? `高さ：もののたての6割は低すぎるので ${H}mm（倒れないための高さ）` : `高さ：もののたて ${fmt(hmax)}mm の6割 ≒ ${H}mm（立てた物をささえる高さ）`), dLine];
     kmBackSlats(m, W, H, [], si, opt, why);
     out.push({title:"本立て（上があいている）", good:"出し入れしやすく、机の上に置ける", boards:m.bs, why});
   }
@@ -1061,9 +1064,14 @@ function kmStand(items, si, opt){
 }
 function kmLay(items, si, opt, deep, parts){
   const t=si.t, m=kmMaker();
-  const comps=items.map(it=>({it, cw:c5(it.c*it.w+10), cl:c5(it.l+10)}));
+  // 平たい物（本・ケースなど）は重ねて入れる。深い箱は材料の幅に入る高さまで、浅いトレーは1段
+  const flat=it=>it.t*4 <= Math.min(it.w,it.l);
+  const hCap = deep ? Math.max(60, si.maxW-10) : 30;
+  const per = it => flat(it) ? Math.max(1, Math.min(it.c, Math.floor((hCap-10)/it.t))) : 1;
+  const comps=items.map(it=>{ const k=per(it), cols=Math.ceil(it.c/k); return {it, k, cols, cw:c5(cols*it.w+10), cl:c5(it.l+10)}; });
   const tmax=Math.max(...items.map(it=>it.t));
-  const h0 = deep ? Math.max(60, c5(tmax*2+20)) : Math.max(25, c5(tmax+10));
+  const stackH=Math.max(...comps.map(c=>c.k*c.it.t));
+  const h0 = deep ? Math.max(60, c5(Math.max(tmax*2, stackH)+20)) : Math.max(25, c5(Math.max(tmax,stackH)+10));
   const hIn = snapW(h0, si, 10);
   const rowW = cs => cs.reduce((a,c)=>a+c.cw,0) + (parts ? (cs.length-1)*t : 0);
   let rows=[comps];
@@ -1093,10 +1101,10 @@ function kmLay(items, si, opt, deep, parts){
     for(const s of [sl,sr]){ const hh=Math.min(90,Math.round(Dout*0.45)); s.hole={u:hIn-14-22, v:Math.round((Dout-hh)/2), w:22, h:hh}; }
   }
   const why=[
-    ...comps.map(c=>`${c.it.name}×${c.it.c}：よこ ${fmt(c.it.w)}×${c.it.c}＋ゆとり10 ≒ ${c.cw}mm、たて ${fmt(c.it.l)}＋10 ≒ ${c.cl}mm`),
+    ...comps.map(c=>`${c.it.name}×${c.it.c}：`+(c.k>1?`${c.k}こずつ重ねて${c.cols}列、よこ ${fmt(c.it.w)}×${c.cols}＋ゆとり10 ≒ ${c.cw}mm`:`よこ ${fmt(c.it.w)}×${c.it.c}＋ゆとり10 ≒ ${c.cw}mm`)+`、たて ${fmt(c.it.l)}＋10 ≒ ${c.cl}mm`),
     rows.length>1 ? `1列だと材料の長さ ${fmt(si.maxLen)}mm に入らないので、前後2列に分けました` : `${parts?"区切りごとの":"中の"}はばを足して、内のりの幅 ${fmt(innerW)}mm`,
     `幅：${fmt(innerW)}＋板 ${fmt(t)}×2 ＝ ${fmt(W)}mm、奥行き：${fmt(Dout)}mm`+(Dout!==D0?"（材料の幅に合わせた）":""),
-    `深さ：${deep?`物を2段に重ねても入る ${h0}mm`:`いちばん厚い物 ${fmt(tmax)}＋10 ≒ ${h0}mm`}`+(hIn!==h0?` → 材料の幅 ${fmt(hIn)}mm に合わせた（縦びきしなくてよい）`:""),
+    `深さ：${stackH>tmax?`重ねた高さ ${fmt(stackH)}＋${deep?20:10} ≒ ${h0}mm`:deep?`物を2段に重ねても入る ${h0}mm`:`いちばん厚い物 ${fmt(tmax)}＋10 ≒ ${h0}mm`}`+(hIn!==h0?` → 材料の幅 ${fmt(hIn)}mm に合わせた（縦びきしなくてよい）`:""),
   ];
   const title = deep ? (parts?"仕切りのある深い箱":"深い箱（仕切りなし）") : (parts?"仕切りトレー":"トレー（仕切りなし）");
   const good = deep ? "たくさん入り、ほこりが入りにくい" + (opt.handle&&hIn>=55?"。持ち手の穴つき":"") : (parts?"ひと目で探せて、取り出しやすい":"大きな物も自由に入れられる");
@@ -1131,6 +1139,7 @@ function kmEval(p, si){
   state.boards=saved;
   p.size=[0,1,2].map(a=>round1(bb.max[a]-bb.min[a]));
   p.unplaced=res.unplaced.map(q=>q.name);
+  p.rip=res.parts.filter(q=>!si.widths.some(w=>Math.abs(w-q.w)<=0.5)).length;   // 材料の幅と合わない板＝縦びきが要る
   p.ok = p.unplaced.length===0;
   const pl=state.km.place, warn=[];
   [["w",0,"幅"],["h",1,"高さ"],["d",2,"奥行き"]].forEach(([k,a,nm])=>{ if(pl[k] && p.size[a]>pl[k]) warn.push(`置く場所の${nm} ${fmt(pl[k])}mm をこえます（${fmt(p.size[a])}mm）`); });
@@ -1155,6 +1164,7 @@ function refreshKmUI(){
   km.items.forEach((it,i)=>{ $("kmK"+i).value=it.k; });
   $("kmAddItem").hidden = km.items.length>=6;
   for(const f of ["w","h","d"]) $("kmP"+f).value = km.place[f];
+  if(["w","h","d"].some(f=>km.place[f]!=="")) $("kmPlaceBox").open=true;
   $("kmRound").checked=km.round; $("kmHandle").checked=km.handle; $("kmBack").checked=km.back;
 }
 let kmLast=[];
@@ -1178,13 +1188,14 @@ function kmRender(){
   if(!kmLast.length){ box.innerHTML=`<div class="err-summary" role="alert">⚠ 材料が登録されていません。3 木取り図 で材料を足そう</div>`; return; }
   const si=kmStockInfo();
   const best=kmLast.findIndex(p=>p.ok);
+  const noneOK = best<0 ? `<div class="warnbox ng" style="display:block">⚠ 材料に入る案がありません。しまう物の数をへらすか、${state.km.how==="stand"?"問2を「まとめて入れる」に":"問2を「立てて並べる」に"}してみよう（3 木取り図 で材料を足す方法もあります）</div>` : "";
   $("kmGo").classList.remove("primary"); $("kmGo").textContent="設計案をつくりなおす";
-  box.innerHTML = `<p class="hint">材料（厚さ${fmt(si.t)}mm、幅${fmt(si.maxW)}mmまで、長さ${fmt(si.maxLen)}mmまで）で作れるかを調べました。</p>` +
+  box.innerHTML = `<p class="hint">材料（厚さ${fmt(si.t)}mm、幅${fmt(si.maxW)}mmまで、長さ${fmt(si.maxLen)}mmまで）で作れるかを調べました。</p>` + noneOK +
     kmLast.map((p,i)=>`<div class="km-card ${p.ok?"":"ng"} ${i===best?"best":""}">
       <div class="km-h"><b>案${"ABC"[i]}　${esc(p.title)}</b><span class="km-tags">${i===best?`<span class="km-best">おすすめ</span>`:""}<span class="badge ${p.ok?"ok":"ng"}">${p.ok?"✓ 材料で作れる":"✕ 材料が足りない"}</span></span></div>
       <canvas width="600" height="300" data-i="${i}" aria-label="案${"ABC"[i]}の形"></canvas>
       <div class="km-size num">幅${fmt(p.size[0])}×高さ${fmt(p.size[1])}×奥行き${fmt(p.size[2])}mm<span>板${p.boards.length}枚</span></div>
-      <div class="hint">${esc(p.good)}</div>
+      <div class="hint">${esc(p.good)}　${p.rip?`のこぎりで縦に切る板 ${p.rip}枚`:"縦に切る板なし（材料の幅のまま使える）"}</div>
       ${p.ok?"":`<div class="warnbox ng" style="display:block">入らない板：${esc(p.unplaced.join("、"))}<br>→ 数を減らすか、3 木取り図 で材料を足そう</div>`}
       ${p.warn.map(w=>`<div class="warnbox" style="display:block">${esc(w)}</div>`).join("")}
       <details><summary>どうしてこの大きさ？</summary><ul>${p.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></details>
@@ -1208,8 +1219,8 @@ function kmApply(p){
   for(const b of state.boards) if(b.hole) clampHole(b);
   syncIdSeq(); state.sel=null;
   const prob=KM_PROBLEMS.find(q=>q.id===state.km.prob);
-  state.purpose = `${prob&&prob.id!=="free"?prob.t+"。":""}${state.km.items.map(it=>`${it.name}×${it.c}`).join("、")}を${KM_HOW[state.km.how].replace(/（.*）/,"")}`.slice(0,80);
-  if($("purpose")) $("purpose").value=state.purpose;
+  const autoP = `${prob&&prob.id!=="free"?prob.t+"。":""}${state.km.items.map(it=>`${it.name}×${it.c}`).join("、")}を${KM_HOW[state.km.how].replace(/（.*）/,"")}`.slice(0,80);
+  if(!state.purpose.trim() || state.purpose===state.km.autoPurpose){ state.purpose=autoP; state.km.autoPurpose=autoP; if($("purpose")) $("purpose").value=state.purpose; }
   const wn=$("workName").value;
   if(wn==="わたしの作品" || !wn.trim() || wn===state.km.autoName){
     state.km.autoName=(state.km.items[0].name.replace(/（.*）/,"")+"の"+p.title.replace(/（.*）/,"")).slice(0,30);
@@ -1233,14 +1244,22 @@ $("kmItems").addEventListener("change", e=>{
   const el=e.target, row=el.closest(".km-item"); if(!row || !el.dataset.f) return;
   const i=+row.dataset.i, it=state.km.items[i];
   if(el.dataset.f==="k"){ const c=it.c; state.km.items[i]=kmItemFrom(el.value,c); refreshKmUI(); }
-  else{ const v=parseFloat(el.value); it[el.dataset.f] = (isFinite(v) && v>0) ? (el.dataset.f==="c" ? clamp(Math.round(v),1,99) : clamp(v,1,1000)) : null; el.removeAttribute("aria-invalid"); }
+  else{
+    const f=el.dataset.f, v=parseFloat(el.value);
+    if(isFinite(v) && v>0){
+      const nv = f==="c" ? clamp(Math.round(v),1,99) : clamp(Math.round(v*2)/2,1,1000);
+      it[f]=nv;
+      if(nv!==v){ el.value=nv; toast(f==="c" ? (v>99 ? "数は99までです。99にしました" : `数は整数にします。${nv}にしました`) : (v>1000 ? "寸法は1000mmまでです。1000mmにしました" : `寸法は0.5mm単位です。${fmt(nv)}mmにしました`)); }
+    } else it[f]=null;
+    el.removeAttribute("aria-invalid");
+  }
   kmClear(); saveLS();
 });
 $("kmItems").addEventListener("click", e=>{ const b=e.target.closest("[data-del]"); if(!b) return; state.km.items.splice(+b.dataset.del,1); refreshKmUI(); kmClear(); saveLS(); });
 $("kmAddItem").addEventListener("click", ()=>{ if(state.km.items.length>=6) return; state.km.items.push(kmItemFrom(state.km.how==="stand"?"bunko":"keshi",1)); refreshKmUI(); saveLS(); $("kmK"+(state.km.items.length-1)).focus(); });
-for(const f of ["w","h","d"]) $("kmP"+f).addEventListener("change", ()=>{ const v=parseFloat($("kmP"+f).value); state.km.place[f]=(isFinite(v)&&v>0)?clamp(v,30,3000):""; saveLS(); });
-$("kmRound").addEventListener("change", ()=>{ state.km.round=$("kmRound").checked; saveLS(); });
-$("kmHandle").addEventListener("change", ()=>{ state.km.handle=$("kmHandle").checked; saveLS(); });
+for(const f of ["w","h","d"]) $("kmP"+f).addEventListener("change", ()=>{ const v=parseFloat($("kmP"+f).value); state.km.place[f]=(isFinite(v)&&v>0)?clamp(v,30,3000):""; if(state.km.place[f]!=="" && state.km.place[f]!==v) { $("kmP"+f).value=state.km.place[f]; toast(`置く場所は 30〜3000mm で入れよう（${state.km.place[f]}mm にしました）`); } kmClear(); saveLS(); });
+$("kmRound").addEventListener("change", ()=>{ state.km.round=$("kmRound").checked; kmClear(); saveLS(); });
+$("kmHandle").addEventListener("change", ()=>{ state.km.handle=$("kmHandle").checked; kmClear(); saveLS(); });
 $("kmBack").addEventListener("change", ()=>{ state.km.back=$("kmBack").checked; kmClear(); saveLS(); });
 $("kmGo").addEventListener("click", ()=>{ kmRender(); const c=$("kmResult").querySelector(".km-card"); if(c) c.scrollIntoView({behavior:"smooth",block:"nearest"}); });
 
@@ -1268,14 +1287,46 @@ function stretchBoards(src, a, newE){
     if(Math.abs(v-e1)<0.6) return e0+newE;
     return r05(e0+(v-e0)*newE/E);
   };
-  src.forEach((o,i)=>{ if(thin(o)) return; const lo=mapEnd(o[K]), hi=mapEnd(o[K]+o[S]); out[i][K]=lo; out[i][S]=r05(hi-lo); });
-  for(const b of out) if(b.hole) clampHole(b);
+  const onFace=v=>faces.some(([ov])=>Math.abs(ov-v)<0.6) || Math.abs(v-e0)<0.6 || Math.abs(v-e1)<0.6;
+  src.forEach((o,i)=>{ if(thin(o)) return;
+    // 細い材料（背板の桟など・30mm以下）は長さをかえず、くっついている側に付いていく
+    if(o[S]<=30.01 && E>o[S]*2){
+      const a0=onFace(o[K]), a1=onFace(o[K]+o[S]);
+      const useLo = a0&&!a1 ? true : a1&&!a0 ? false : (o[K]+o[S]/2-e0) < E/2;
+      if(useLo){ out[i][K]=mapEnd(o[K]); } else { out[i][K]=r05(mapEnd(o[K]+o[S])-o[S]); }
+      return;
+    }
+    const lo=mapEnd(o[K]), hi=mapEnd(o[K]+o[S]); out[i][K]=lo; out[i][S]=r05(hi-lo); });
+  for(const b of out) if(b.r>0){ const pf=boardProfile(b); b.r=Math.min(b.r, Math.floor(Math.min(pf.w,pf.h)/2)); }
+  src.forEach((o,i)=>{
+    const b=out[i]; if(!b.hole) return;
+    const p0=boardProfile(o), p1=boardProfile(b);
+    // 真ん中の穴は真ん中のまま、上（右）寄りの穴はふちからの距離をたもつ
+    if(p1.w!==p0.w){ const c=o.hole.u+o.hole.w/2; if(Math.abs(c-p0.w/2)<1) b.hole.u=r05((p1.w-b.hole.w)/2); else if(c>p0.w/2) b.hole.u += p1.w-p0.w; }
+    if(p1.h!==p0.h){ const c=o.hole.v+o.hole.h/2; if(Math.abs(c-p0.h/2)<1) b.hole.v=r05((p1.h-b.hole.h)/2); else if(c>p0.h/2) b.hole.v += p1.h-p0.h; }
+    clampHole(b);
+  });
   return out;
 }
-function boardsOK(bs, a){
-  const S=["sx","sy","sz"][a];
-  for(const b of bs){ if(!(b.sx>=1&&b.sy>=1&&b.sz>=1) || b.sx>2000||b.sy>2000||b.sz>2000) return false;
-    if(!(b[S]<=Math.min(b.sx,b.sy,b.sz)+0.01) && b[S]<20) return false; }
+// base＝のばす前の板。厚さの向きの板どうしの内のりは20mm（もとがせまければもとのまま）、ほかの板の長さは30mm（同）より小さくしない
+function boardsOK(bs, a, base){
+  const S=["sx","sy","sz"][a], K=["x","y","z"][a];
+  const thin=b=>b[S] <= Math.min(b.sx,b.sy,b.sz)+0.01;
+  for(let i=0;i<bs.length;i++){ const b=bs[i];
+    if(!(b.sx>=1&&b.sy>=1&&b.sz>=1) || b.sx>2000||b.sy>2000||b.sz>2000) return false;
+    if(base && !thin(base[i]) && b[S] < Math.min(30, base[i][S])-0.01) return false; }
+  if(base){
+    const o2=(p,q,k)=>Math.min(p[k]+p[["sx","sy","sz"][["x","y","z"].indexOf(k)]], q[k]+q[["sx","sy","sz"][["x","y","z"].indexOf(k)]]) - Math.max(p[k],q[k]);
+    const others=["x","y","z"].filter(k=>k!==K);
+    for(let i=0;i<bs.length;i++) for(let j=0;j<bs.length;j++){
+      if(i===j || !thin(base[i]) || !thin(base[j])) continue;
+      const A0=base[i], B0=base[j];
+      if(B0[K] < A0[K]+A0[S]-0.01) continue;                 // B が A のうしろ側にあるときだけ
+      if(others.some(k=>o2(A0,B0,k)<=0.5)) continue;          // 向かい合っていない
+      const g0=B0[K]-(A0[K]+A0[S]), g1=bs[j][K]-(bs[i][K]+bs[i][S]);
+      if(g1 < Math.min(20,g0)-0.01) return false;
+    }
+  }
   for(let i=0;i<bs.length;i++) for(let j=i+1;j<bs.length;j++){
     const p=bs[i], q=bs[j];
     if(Math.min(p.x+p.sx,q.x+q.sx)-Math.max(p.x,q.x)>0.3 && Math.min(p.y+p.sy,q.y+q.sy)-Math.max(p.y,q.y)>0.3 && Math.min(p.z+p.sz,q.z+q.sz)-Math.max(p.z,q.z)>0.3) return false;
@@ -1288,22 +1339,17 @@ function extentOf(bs,a){ const K=["x","y","z"][a], S=["sx","sy","sz"][a]; return
 function sizeRange(a){
   const base=state.boards; if(!base.length) return null;
   const E=extentOf(base,a);
-  const okAt=v=>boardsOK(stretchBoards(base,a,v),a);
-  let lo=E, lo0=Math.max(1,E*0.1);
-  if(okAt(lo0)) lo=lo0; else { let L=lo0, H=E; for(let i=0;i<14;i++){ const m=(L+H)/2; if(okAt(m)) H=m; else L=m; } lo=H; }
+  const okAt=v=>boardsOK(stretchBoards(base,a,v),a,base);
+  // 今の大きさから1mmずつ確かめ、とちゅうで作れなくなったらそこまで（範囲の中はどの値でも作れる）
   const fitsNow=fitsStock(base);
-  let hi=E;
-  if(fitsNow){
-    const good=v=>{ const bs=stretchBoards(base,a,v); return boardsOK(bs,a) && fitsStock(bs); };
-    let L=E, H=Math.min(2000, E+kmStockInfo().maxLen*2+10);
-    if(good(H)) L=H; else for(let i=0;i<16;i++){ const m=(L+H)/2; if(good(m)) L=m; else H=m; }
-    hi=Math.floor(L);
-    while(hi>E && !good(hi)) hi-=1;
-    hi=Math.max(hi,E);
-  }
-  return {E:round1(E), lo:Math.ceil(lo), hi:Math.max(Math.ceil(lo),hi), fitsNow};
+  const good=v=>{ const bs=stretchBoards(base,a,v); return boardsOK(bs,a,base) && (!fitsNow || fitsStock(bs)); };
+  let lo=Math.floor(E);
+  while(lo-1>=1 && good(lo-1)) lo--;
+  let hi=Math.floor(E);
+  if(fitsNow){ const cap=Math.min(2000, Math.floor(E+kmStockInfo().maxLen*2+10)); while(hi+1<=cap && good(hi+1)) hi++; }
+  return {E:round1(E), lo, hi:Math.max(lo,hi), fitsNow};
 }
-let szBase=null, szTimer=0, szRanges=[null,null,null];
+let szBase=null, szTimer=0, szRanges=[null,null,null], szUndoAt=0;
 function refreshSizeUI(){
   clearTimeout(szTimer);
   szTimer=setTimeout(()=>{
@@ -1316,7 +1362,7 @@ function refreshSizeUI(){
       const r=sizeRange(a); szRanges[a]=r; if(!r) continue;
       const R=$("szR"+a), N=$("szN"+a);
       R.min=r.lo; R.max=Math.max(r.hi, r.lo+1); R.value=r.E; N.min=r.lo; N.max=r.hi; N.value=r.E;
-      R.disabled = r.hi<=r.lo; $("szM"+a).disabled = r.hi<=r.E+0.5;
+      R.disabled = r.hi<=r.lo && r.E<=r.hi; $("szM"+a).disabled = r.hi<=r.E+0.5;
       $("szI"+a).textContent = !r.fitsNow ? "今の大きさで材料が足りません" : `${r.lo}〜${r.hi}mm（材料で作れる最大 ${r.hi}mm）`;
     }
   }, 250);
@@ -1324,7 +1370,8 @@ function refreshSizeUI(){
 function applySize(a, v, live){
   const r=szRanges[a]; if(!r) return;
   v=clamp(r05(v), r.lo, r.hi);
-  if(!szBase){ pushUndo(); szBase=state.boards.map(b=>JSON.parse(JSON.stringify(b))); }
+  if(szBase && szBase.axis!==a){ szBase=null; }
+  if(!szBase){ if(Date.now()-szUndoAt>1500) pushUndo(); szUndoAt=Date.now(); szBase=state.boards.map(b=>JSON.parse(JSON.stringify(b))); szBase.axis=a; }
   state.boards=stretchBoards(szBase, a, v);
   $("szR"+a).value=v; $("szN"+a).value=v;
   updateAll(true);
@@ -1663,6 +1710,8 @@ function paintOrder(items, posNear){
   const n=items.length, after=Array.from({length:n},()=>[]), indeg=new Array(n).fill(0);
   for(let i=0;i<n;i++) for(let j=i+1;j<n;j++){
     const A=items[i], B=items[j];
+    if(A.bb && B.bb && (A.bb[2]<=B.bb[0]+0.5 || B.bb[2]<=A.bb[0]+0.5 || A.bb[3]<=B.bb[1]+0.5 || B.bb[3]<=A.bb[1]+0.5)) continue;   // 画面の上で重ならない
+    if(A.bb===null || B.bb===null) continue;
     for(let a=0;a<3;a++){
       let lo=-1, hi=-1;   // lo＝軸の小さい側の板
       if(A.mx[a] <= B.mn[a]+0.01){ lo=i; hi=j; }
@@ -1973,6 +2022,9 @@ function draw3D(){
   // 板ごとの順（分ける面で決める）→ 板の中は遠い面から
   const items=state.boards.map(b=>{ const o=offs.get(b.id)||[0,0,0]; const mn=[b.x+o[0],b.y+o[1],b.z+o[2]], mx=[mn[0]+b.sx,mn[1]+b.sy,mn[2]+b.sz];
     return {mn, mx, key:Math.hypot((mn[0]+mx[0])/2-eye[0],(mn[1]+mx[1])/2-eye[1],(mn[2]+mx[2])/2-eye[2])}; });
+  const bbs=new Map();
+  for(const fa of faces){ const r=bbs.get(fa.b.id)||[1e18,1e18,-1e18,-1e18]; for(const q of fa.pts){ r[0]=Math.min(r[0],q[0]); r[1]=Math.min(r[1],q[1]); r[2]=Math.max(r[2],q[0]); r[3]=Math.max(r[3],q[1]); } bbs.set(fa.b.id,r); }
+  state.boards.forEach((b,i)=>{ items[i].bb = bbs.get(b.id)||null; });
   const rank=new Map(); paintOrder(items,(a,plane)=>eye[a]>plane).forEach((idx,k)=>rank.set(state.boards[idx].id,k));
   faces.sort((a,b)=> (rank.get(a.b.id)-rank.get(b.b.id)) || (b.depth-a.depth));
   for(const fa of faces){
@@ -2352,7 +2404,9 @@ function drawIsoIn(ctx, X, Y, Wd, Ht, label){
   const top=label?18:0;
   const k=Math.min(Wd/(x1-x0||1),(Ht-top)/(y1-y0||1))*0.94;
   const ox=X+(Wd-(x1-x0)*k)/2-x0*k, oy=Y+top+(Ht-top-(y1-y0)*k)/2-y0*k;
-  const items=state.boards.map(b=>({mn:[b.x,b.y,b.z], mx:[b.x+b.sx,b.y+b.sy,b.z+b.sz], key:-dot3([b.x+b.sx/2,b.y+b.sy/2,b.z+b.sz/2],back)}));
+  const bbs=new Map();
+  for(const fa of faces){ const r=bbs.get(fa.b.id)||[1e18,1e18,-1e18,-1e18]; for(const q of fa.P){ r[0]=Math.min(r[0],q[0]); r[1]=Math.min(r[1],q[1]); r[2]=Math.max(r[2],q[0]); r[3]=Math.max(r[3],q[1]); } bbs.set(fa.b.id,r); }
+  const items=state.boards.map(b=>({mn:[b.x,b.y,b.z], mx:[b.x+b.sx,b.y+b.sy,b.z+b.sz], key:-dot3([b.x+b.sx/2,b.y+b.sy/2,b.z+b.sz/2],back), bb:bbs.get(b.id)||null}));
   const rank=new Map(); paintOrder(items,(a)=>back[a]>0).forEach((idx,k)=>rank.set(state.boards[idx].id,k));
   faces.sort((a,b)=> (rank.get(a.b.id)-rank.get(b.b.id)) || (a.d-b.d));
   ctx.lineWidth=0.9; ctx.strokeStyle=INK;
@@ -2659,7 +2713,7 @@ function buildPrintCut(){
   const used=res.insts.filter(i=>i.parts.length);
   used.forEach((inst,i)=>{
     const c=document.createElement("canvas"); c.className="cutrow";
-    drawCutRows(c, 680, 3, [inst], i===used.length-1, 0.85);
+    drawCutRows(c, 680, 3, [inst], i===used.length-1, 0.7);
     wrap.appendChild(c);
   });
   const unused=res.insts.length-used.length;
@@ -2760,7 +2814,7 @@ function titleHTML(N){
   const st=state.student;
   const who=`${esc(st.nen||"　")}年 ${esc(st.kumi||"　")}組 ${esc(st.ban||"　")}番`;
   const d=new Date();
-  return `<tr><th>作品名</th><td>${esc($("workName").value||"")}</td><th>氏名</th><td>${who}　${esc(st.name||"")}</td></tr>`+
+  return `<tr><th>作品名</th><td>${esc($("workName").value||"")}</td><th>氏名</th><td>${who}　${st.name?esc(st.name):'<span style="color:#888">（名前を書こう）</span>'}</td></tr>`+
     `<tr><th>材質</th><td>${esc(state.material)}</td><th>投影法</th><td>第三角法</td></tr>`+
     `<tr><th>尺度</th><td>1:${N}</td><th>単位</th><td>mm　（${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日）</td></tr>`+
     (state.purpose ? `<tr><th>目的</th><td colspan="3">${esc(state.purpose)}</td></tr>` : "");
@@ -2770,7 +2824,8 @@ function buildPrint(kind){
   // 三面図の下があけば、大きめの等角図を別に入れる（A4たて：使える高さ 約273mm、表題らん 約25mm）
   let info=drawViewsTo($("pViews"), 680, true, {iso:false});
   const usedMM = info.ch/(680/180);
-  const restMM = 273 - 28 - usedMM - 6;
+  const titleMM = 28 + (state.purpose ? (state.purpose.length>38 ? 14 : 8) : 0);
+  const restMM = 273 - titleMM - usedMM - 6;
   if(restMM>=55 && !info.empty){
     const c=$("pIso"); c.hidden=false;
     const hU=Math.min(100,restMM)*(453/120);   // 幅120mm=453単位
