@@ -108,13 +108,25 @@ label.check{display:inline-flex; align-items:center; gap:var(--s2); min-height:v
 #editor{background:var(--card); border:1px solid var(--accent); border-radius:var(--r); padding:var(--s3); margin-top:var(--s2); box-shadow:var(--shadow);}
 #editor h3{font-size:var(--fs); margin-bottom:var(--s1);}
 #sidebar .sub-h{font-size:var(--fs-sm); font-weight:700; margin:var(--s3) 0 var(--s2);}
+#sidebar h2{display:flex; align-items:center; gap:var(--s2); font-size:var(--fs-lg); color:var(--ink); border-bottom:2px solid var(--accent);}
+#sidebar h2 small{font-size:var(--fs-xs); font-weight:400; color:var(--sub); margin-left:auto;}
+.stepno{display:inline-grid; place-items:center; width:28px; height:28px; flex:0 0 28px; border-radius:50%; background:var(--accent); color:var(--accent-ink); font-size:var(--fs-sm); font-weight:700; font-family:var(--f-body);}
+#sidebar .sub-h.q{display:flex; align-items:center; gap:var(--s2); margin-top:var(--s4);}
+.qno{display:inline-grid; place-items:center; width:22px; height:22px; flex:0 0 22px; border-radius:50%; border:1.5px solid var(--accent); color:var(--accent-text); font-size:var(--fs-xs); font-weight:700;}
+.howseg{display:grid; grid-template-columns:1.25fr .9fr 1.25fr; width:100%;}
+.howseg button{display:flex; flex-direction:column; justify-content:center; padding:var(--s2) var(--s1); font-size:var(--fs-sm); line-height:var(--lh-tight); gap:2px;}
+.howseg button small{font-size:var(--fs-xs); color:var(--sub); font-weight:400;}
 .modeseg{display:flex; width:100%; margin-bottom:var(--s3);}
 .modeseg button{flex:1; font-weight:700;}
 .km-probs{display:grid; gap:var(--s2);}
-.km-prob{display:flex; gap:var(--s2); align-items:center; text-align:left; font:inherit; font-size:var(--fs-sm); min-height:var(--tap); padding:var(--s2) var(--s3); background:var(--card); border:1px solid var(--line2); border-radius:var(--r-sm); cursor:pointer; color:var(--ink); line-height:1.5;}
-.km-prob b{display:inline-grid; place-items:center; width:26px; height:26px; flex:0 0 26px; border-radius:50%; background:var(--soft); border:1px solid var(--line2); font-size:var(--fs-xs);}
-.km-prob[aria-pressed="true"]{border:2px solid var(--accent); background:var(--accent-bg); font-weight:700;}
-.km-prob[aria-pressed="true"] b{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
+.km-prob{display:flex; gap:var(--s3); align-items:center; text-align:left; font:inherit; font-size:var(--fs-sm); min-height:56px; padding:var(--s2) var(--s3); background:var(--card); border:1px solid var(--line2); border-radius:var(--r-sm); cursor:pointer; color:var(--ink); line-height:1.45; transition:border-color .12s, background .12s;}
+.km-prob:hover{border-color:var(--accent);}
+.km-prob .ic{display:inline-grid; place-items:center; width:38px; height:38px; flex:0 0 38px; border-radius:var(--r-sm); background:var(--soft); color:var(--accent-text); border:1px solid var(--line);}
+.km-prob .ic svg{width:24px; height:24px;}
+.km-prob .tx{display:flex; flex-direction:column;}
+.km-prob .tx small{font-size:var(--fs-xs); color:var(--sub); font-weight:400;}
+.km-prob[aria-pressed="true"]{border:2px solid var(--accent); background:var(--accent-bg); font-weight:700; padding:calc(var(--s2) - 1px) calc(var(--s3) - 1px);}
+.km-prob[aria-pressed="true"] .ic{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
 .km-item{background:var(--card); border:1px solid var(--line); border-radius:var(--r-sm); padding:var(--s2) var(--s3); margin-bottom:var(--s2);}
 .km-item .top{display:flex; gap:var(--s2); align-items:flex-end;}
 .km-item .top .field{flex:1; min-width:0; margin:0;}
@@ -124,7 +136,12 @@ label.check{display:inline-flex; align-items:center; gap:var(--s2); min-height:v
 #kmResult{margin-top:var(--s3);}
 .km-card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:var(--s3); margin-bottom:var(--s3); box-shadow:var(--shadow);}
 .km-card.ng{border-color:var(--ng);}
-.km-card .km-h{display:flex; flex-wrap:wrap; gap:var(--s1) var(--s2); align-items:center; justify-content:space-between; margin-bottom:var(--s2);}
+.km-card.best{border:2px solid var(--accent); position:relative;}
+.km-best{display:inline-block; font-size:var(--fs-xs); font-weight:700; color:var(--accent-ink); background:var(--accent); border:1px solid var(--accent); border-radius:var(--r-pill); padding:2px var(--s2);}
+.km-tags{display:flex; gap:var(--s1); flex-wrap:wrap;}
+.km-size{font-weight:700; font-size:var(--fs);}
+.km-size span{display:block; font-weight:400; color:var(--sub); font-size:var(--fs-sm);}
+.km-card .km-h{display:flex; flex-direction:column; align-items:flex-start; gap:var(--s1); margin-bottom:var(--s2);}
 .km-card canvas{width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:var(--r-sm); margin-bottom:var(--s2);}
 .km-card details{margin:var(--s2) 0; font-size:var(--fs-sm);}
 .km-card details summary{cursor:pointer; color:var(--accent-text); font-weight:700; min-height:var(--tap); display:flex; align-items:center;}
@@ -145,6 +162,10 @@ label.check{display:inline-flex; align-items:center; gap:var(--s2); min-height:v
 .rotbtns .btn{flex-direction:column; padding:var(--s1); font-size:var(--fs-sm);}
 details.deco{margin-top:var(--s3); border-top:1px solid var(--line); padding-top:var(--s2);}
 details.deco summary{min-height:var(--tap); display:flex; align-items:center; cursor:pointer; font-weight:700; font-size:var(--fs-sm);}
+details.deco > summary::before, .km-card details > summary::before{content:""; width:0; height:0; border-style:solid; border-width:5px 0 5px 7px; border-color:transparent transparent transparent currentColor; margin-right:var(--s2); flex:0 0 auto; transition:transform .15s;}
+details.deco[open] > summary::before, .km-card details[open] > summary::before{transform:rotate(90deg);}
+details > summary{list-style:none;} details > summary::-webkit-details-marker{display:none;}
+@media (prefers-reduced-motion: reduce){ details > summary::before{transition:none;} }
 #edRCrow label{font-size:var(--fs-sm);}
 .next-step{margin-top:var(--s5);}
 #viewport{flex:1; display:flex; flex-direction:column; min-width:0; min-height:0;}
@@ -179,7 +200,18 @@ table.tbl td.r{text-align:right;}
 .okmark{color:var(--ok); font-weight:700;}
 .ngmark{color:var(--ng); font-weight:700;}
 .card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:var(--s4) var(--s5); margin-bottom:var(--s4); box-shadow:var(--shadow);}
-.card h3{font-size:var(--fs-lg); margin:0 0 var(--s2);}
+.card h3{font-size:var(--fs-lg); margin:0 0 var(--s1);}
+.card .card-lead{margin:0 0 var(--s3);}
+.fields.who{grid-template-columns:repeat(3,5.5em) minmax(12em,22em);}
+.print-act{margin-top:var(--s4); padding:var(--s3) var(--s4); background:var(--accent-bg); border-radius:var(--r-sm); display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2) var(--s4);}
+.print-act .hint{flex:1 1 18em; margin:0;}
+#tab-export .field{max-width:none;}
+@media (max-width: 640px){
+  .fields.who{grid-template-columns:repeat(3,1fr);}
+  .fields.who .field:last-child{grid-column:1 / -1;}
+  .card .fields.two, .fields.stlf{grid-template-columns:1fr;}
+  .print-act .btn{width:100%;}
+}
 .card .fields{max-width:640px;}
 .legend{font-size:var(--fs-sm); color:var(--sub); margin-top:var(--s2);}
 
@@ -253,21 +285,25 @@ table.tbl td.r{text-align:right;}
 <div class="tabpane on" id="tab-design" role="tabpanel">
   <aside id="sidebar">
     <div id="whoSide" role="status"></div>
-    <h2>① 作るものを決める</h2>
+    <h2><span class="stepno" aria-hidden="true">1</span>作るものを決める</h2>
     <div class="seg modeseg" id="modeSeg" role="group" aria-label="決め方">
-      <button data-mode="komari" class="on" aria-pressed="true">困りごとから考える</button>
+      <button data-mode="komari" class="on" aria-pressed="true">困りごとから</button>
       <button data-mode="katachi" aria-pressed="false">形から選ぶ</button>
     </div>
     <div id="komariBox">
-      <div class="sub-h">1. どんなことに困っている？</div>
+      <div class="sub-h q"><span class="qno">1</span>どんなことに困っている？</div>
       <div class="km-probs" id="kmProbs"></div>
-      <div class="field" style="margin-top:var(--s3)"><label for="kmHow">2. どうしまう？</label>
-        <select id="kmHow"><option value="stand">立てて並べる（本立て・ラック・棚）</option><option value="tray">区切って入れる（仕切りトレー）</option><option value="box">まとめて入れる（深い箱）</option></select></div>
-      <div class="sub-h">3. しまう物と、その数</div>
+      <div class="sub-h q" id="kmHowLbl"><span class="qno">2</span>どうしまう？</div>
+      <div class="seg howseg" id="kmHow" role="group" aria-labelledby="kmHowLbl">
+        <button data-how="stand" aria-pressed="true">立てて並べる<small>本立て・棚</small></button>
+        <button data-how="tray" aria-pressed="false">区切る<small>トレー</small></button>
+        <button data-how="box" aria-pressed="false">まとめて入れる<small>深い箱</small></button>
+      </div>
+      <div class="sub-h q"><span class="qno">3</span>しまう物と、その数</div>
       <div id="kmItems"></div>
       <button class="btn" id="kmAddItem">＋ しまう物を足す</button>
       <p class="hint">寸法は目安です。本物を定規で測って直すと、ぴったりの大きさになります（よこ・たては置いたときの横と縦、厚さは重ねたときの高さ）。</p>
-      <details class="deco" id="kmPlaceBox"><summary>4. 置く場所の大きさ（わかれば）</summary>
+      <details class="deco" id="kmPlaceBox"><summary><span class="sub-h q" style="margin:0"><span class="qno">4</span>置く場所の大きさ（わかれば）</span></summary>
         <div class="fields">
           <div class="field"><label for="kmPw">幅(mm)</label><input type="number" id="kmPw" min="30" max="3000" inputmode="decimal"></div>
           <div class="field"><label for="kmPh">高さ(mm)</label><input type="number" id="kmPh" min="30" max="3000" inputmode="decimal"></div>
@@ -322,7 +358,7 @@ table.tbl td.r{text-align:right;}
     <p class="hint">作ったあと、下の「板の一覧」で1枚ずつ直せます。</p>
     </div>
 
-    <h2 id="szHead">② 大きさを変える（のばす・ちぢめる）</h2>
+    <h2 id="szHead"><span class="stepno" aria-hidden="true">2</span>大きさを変える<small>のばす・ちぢめる</small></h2>
     <p class="hint" id="szNone" hidden></p>
     <div id="szBox">
       <p class="hint">板の厚さはそのままで、全体をのばしたり縮めたりします。右いっぱいが、材料で作れる最大の大きさです。</p>
@@ -331,7 +367,7 @@ table.tbl td.r{text-align:right;}
       <div class="szrow"><label for="szR2">奥行き</label><input type="range" id="szR2" step="1"><input type="number" id="szN2" step="0.5" inputmode="decimal" aria-label="奥行き(mm)"><button class="btn" id="szM2">最大</button><span class="unit szinfo" id="szI2"></span></div>
     </div>
 
-    <h2>③ 板を選んで直す</h2>
+    <h2><span class="stepno" aria-hidden="true">3</span>板を選んで直す</h2>
     <ul id="boardList"></ul>
     <div class="row"><button class="btn" id="btnAdd">＋ 板を追加</button><button class="btn danger" id="btnNew">すべて消す</button></div>
 
@@ -465,7 +501,8 @@ table.tbl td.r{text-align:right;}
     <h2 style="margin-bottom:var(--s3)">印刷・保存</h2>
     <div class="card">
       <h3>名前と作品</h3>
-      <div class="fields" style="grid-template-columns:repeat(3,80px) 1fr">
+      <p class="hint card-lead">図面の表題らんにのります。</p>
+      <div class="fields who">
         <div class="field"><label for="stNen">年</label><input type="number" id="stNen" min="1" max="3" inputmode="numeric"></div>
         <div class="field"><label for="stKumi">組</label><input type="text" id="stKumi" maxlength="4"></div>
         <div class="field"><label for="stBan">番</label><input type="number" id="stBan" min="1" max="60" inputmode="numeric"></div>
@@ -473,13 +510,15 @@ table.tbl td.r{text-align:right;}
       </div>
       <div class="fields two">
         <div class="field"><label for="workName">作品名（ファイル名にも使います）</label><input type="text" id="workName" value="わたしの作品" maxlength="30"></div>
-        <div class="field"><label for="purpose">解決したいこと（目的・図面にのります）</label><input type="text" id="purpose" maxlength="80" placeholder="例：文庫本がたおれるので、12冊を立てて並べたい"></div>
         <div class="field"><label for="material">材質（木の種類）</label>
           <select id="material"><option>スギ</option><option>ヒノキ</option><option>パイン（マツ）</option><option>キリ</option><option>ラワン合板</option><option>シナ合板</option><option>その他</option></select>
           <input type="text" id="materialOther" maxlength="20" placeholder="木の名前" aria-label="材質の名前" hidden style="margin-top:var(--s1)"></div>
       </div>
-      <button class="btn primary" data-print="all">提出用に印刷（三面図・木取り図・部品表）</button>
-      <p class="hint">A4たて。表題らん（名前・材質・尺度・単位）がつきます。印刷の設定は「倍率：100％（実際のサイズ）」にすると、図の尺度が正しくなります。</p>
+      <div class="field"><label for="purpose">解決したいこと（目的）</label><input type="text" id="purpose" maxlength="80" placeholder="例：文庫本がたおれるので、12冊を立てて並べたい"></div>
+      <div class="print-act">
+      <button class="btn primary" data-print="all">提出用に印刷する</button>
+      <p class="hint">A4たてで、三面図・木取り図・部品表の2ページ。印刷の設定は「倍率：100％（実際のサイズ）」にすると、図の尺度が正しくなります。</p>
+      </div>
       <div class="row" style="margin-top:var(--s3); border-top:1px solid var(--line); padding-top:var(--s3)">
         <button class="btn danger" id="btnNewWork">新しい作品をはじめる（名前も消す）</button>
         <span class="hint">同じパソコン・タブレットを次の人が使うときに。</span>
@@ -487,7 +526,8 @@ table.tbl td.r{text-align:right;}
     </div>
     <div class="card">
       <h3>3Dプリンタ用 STLファイル</h3>
-      <div class="fields">
+      <p class="hint card-lead">模型を3Dプリンタで作って、形や大きさを手で確かめられます。</p>
+      <div class="fields stlf">
         <div class="field"><label for="stlScale">大きさ</label>
           <select id="stlScale"><option value="1">原寸（1/1）</option><option value="0.5">1/2</option><option value="0.2">1/5</option><option value="0.1" selected>1/10</option><option value="other">その他</option></select></div>
         <div class="field" id="stlScaleOtherWrap" hidden><label for="stlScaleOther">1/○（1〜100）</label><input type="number" id="stlScaleOther" value="4" min="1" max="100" inputmode="numeric"></div>
@@ -501,6 +541,7 @@ table.tbl td.r{text-align:right;}
     </div>
     <div class="card">
       <h3>設計データの保存・読み込み</h3>
+      <p class="hint card-lead">続きを別のパソコンでするときや、先生に出すときに。</p>
       <div class="row">
         <button class="btn" id="btnSaveJson">ファイルに保存（.json）</button>
         <button class="btn" id="btnLoadJson">ファイルから読み込む</button>
@@ -859,6 +900,14 @@ const KM_PROBLEMS = [
   {id:"desk",  t:"机の上の物をまとめて片づけたい",     how:"box",   items:[["remocon",2],["phone",1]]},
   {id:"free",  t:"自分で考える（しまう物を自分で測る）", how:"stand", items:[["custom",5]]},
 ];
+const KM_ICON = {
+  books:'<path d="M4 20V5h4v15M8 20V7h4v13M13.2 7.6l3.9-1 3.3 12.6-3.9 1zM3 20.5h18"/>',
+  cases:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5"/>',
+  kogu:'<path d="M4 20l4.5-1L19 8.5 15.5 5 5 15.5zM13.5 7l3.5 3.5M4 20l1-4.5"/>',
+  desk:'<path d="M3 10h18v9H3zM6 10V6h3v4M10 10V5h3v5M15 10V7h3v3M3 14h18"/>',
+  free:'<path d="M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l2 2M13 6l2 2"/>',
+};
+const KM_SUB = {books:"本立て・棚に", cases:"ラック・棚に", kogu:"仕切りトレーに", desk:"深い箱に", free:"自分の物を測って決める"};
 const KM_HOW = {stand:"立てて並べる", tray:"区切って入れる（浅め）", box:"まとめて入れる（深め）"};
 function kmItemFrom(k,c){ const d=KM_ITEMS[k]||KM_ITEMS.custom; return {k, name:d.n, c, w:d.w, l:d.l, t:d.t}; }
 function kmDefault(){ const p=KM_PROBLEMS[0]; return {mode:"komari", prob:p.id, how:p.how, items:p.items.map(a=>kmItemFrom(a[0],a[1])), place:{w:"",h:"",d:""}, round:true, handle:true, back:true}; }
@@ -1060,8 +1109,8 @@ function refreshKmUI(){
   const km=state.km;
   document.querySelectorAll("#modeSeg button").forEach(b=>{ const on=b.dataset.mode===km.mode; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); });
   $("komariBox").hidden = km.mode!=="komari"; $("katachiBox").hidden = km.mode!=="katachi";
-  $("kmProbs").innerHTML = KM_PROBLEMS.map((p,i)=>`<button class="km-prob" data-prob="${p.id}" aria-pressed="${p.id===km.prob}"><b>${"ABCDE"[i]}</b><span>${esc(p.t)}</span></button>`).join("");
-  $("kmHow").value=km.how;
+  $("kmProbs").innerHTML = KM_PROBLEMS.map(p=>`<button class="km-prob" data-prob="${p.id}" aria-pressed="${p.id===km.prob}"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${KM_ICON[p.id]}</svg></span><span class="tx">${esc(p.t)}<small>${esc(KM_SUB[p.id])}</small></span></button>`).join("");
+  document.querySelectorAll("#kmHow button").forEach(b=>{ const on=b.dataset.how===km.how; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); });
   const opts = g => Object.entries(KM_ITEMS).filter(([k,d])=>d.g===g).map(([k,d])=>`<option value="${k}">${esc(d.n)}</option>`).join("");
   const sel = `<optgroup label="立てて並べる物">${opts("tate")}</optgroup><optgroup label="小物">${opts("ko")}</optgroup><optgroup label="そのほか">${opts("jibun")}</optgroup>`;
   $("kmItems").innerHTML = km.items.map((it,i)=>`<div class="km-item" data-i="${i}">
@@ -1085,16 +1134,17 @@ function kmRender(){
   kmLast=kmProposals();
   if(!kmLast.length){ box.innerHTML=`<div class="err-summary" role="alert">⚠ 材料が登録されていません。3 木取り図 で材料を足そう</div>`; return; }
   const si=kmStockInfo();
+  const best=kmLast.findIndex(p=>p.ok);
   box.innerHTML = `<p class="hint">材料（厚さ${fmt(si.t)}mm、幅${fmt(si.maxW)}mmまで、長さ${fmt(si.maxLen)}mmまで）で作れるかを調べました。</p>` +
-    kmLast.map((p,i)=>`<div class="km-card ${p.ok?"":"ng"}">
-      <div class="km-h"><b>案${"ABC"[i]}　${esc(p.title)}</b><span class="badge ${p.ok?"ok":"ng"}">${p.ok?"✓ 材料で作れる":"✕ 材料が足りない"}</span></div>
+    kmLast.map((p,i)=>`<div class="km-card ${p.ok?"":"ng"} ${i===best?"best":""}">
+      <div class="km-h"><b>案${"ABC"[i]}　${esc(p.title)}</b><span class="km-tags">${i===best?`<span class="km-best">おすすめ</span>`:""}<span class="badge ${p.ok?"ok":"ng"}">${p.ok?"✓ 材料で作れる":"✕ 材料が足りない"}</span></span></div>
       <canvas width="600" height="300" data-i="${i}" aria-label="案${"ABC"[i]}の形"></canvas>
-      <div class="num">幅${fmt(p.size[0])}×高さ${fmt(p.size[1])}×奥行き${fmt(p.size[2])}mm　板${p.boards.length}枚</div>
+      <div class="km-size num">幅${fmt(p.size[0])}×高さ${fmt(p.size[1])}×奥行き${fmt(p.size[2])}mm<span>板${p.boards.length}枚</span></div>
       <div class="hint">${esc(p.good)}</div>
       ${p.ok?"":`<div class="warnbox ng" style="display:block">入らない板：${esc(p.unplaced.join("、"))}<br>→ 数を減らすか、3 木取り図 で材料を足そう</div>`}
       ${p.warn.map(w=>`<div class="warnbox" style="display:block">${esc(w)}</div>`).join("")}
       <details><summary>どうしてこの大きさ？</summary><ul>${p.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></details>
-      <button class="btn ${p.ok?"primary":""} wide" data-use="${i}">案${"ABC"[i]}で板を作る</button></div>`).join("");
+      <button class="btn ${i===best?"primary":""} wide" data-use="${i}">案${"ABC"[i]}で板を作る</button></div>`).join("");
   box.querySelectorAll("canvas").forEach(cv=>{
     const p=kmLast[+cv.dataset.i]; const ctx=cv.getContext("2d");
     ctx.setTransform(2,0,0,2,0,0); ctx.fillStyle="#fff"; ctx.fillRect(0,0,300,150);
@@ -1128,7 +1178,7 @@ $("kmProbs").addEventListener("click", e=>{
   $("kmResult").innerHTML=""; refreshKmUI(); saveLS();
   $("kmProbs").querySelector(`[data-prob="${p.id}"]`).focus();
 });
-$("kmHow").addEventListener("change", ()=>{ state.km.how=$("kmHow").value; $("kmResult").innerHTML=""; saveLS(); });
+$("kmHow").addEventListener("click", e=>{ const b=e.target.closest("button[data-how]"); if(!b) return; state.km.how=b.dataset.how; refreshKmUI(); $("kmResult").innerHTML=""; saveLS(); });
 $("kmItems").addEventListener("change", e=>{
   const el=e.target, row=el.closest(".km-item"); if(!row || !el.dataset.f) return;
   const i=+row.dataset.i, it=state.km.items[i];
