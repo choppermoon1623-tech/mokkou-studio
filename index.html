@@ -223,6 +223,7 @@ table.tbl td.r{text-align:right;}
 .empty b{font-size:var(--fs-lg);}
 .empty span{color:var(--sub); font-size:var(--fs-sm);}
 #emptyStage{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow-up); width:min(420px, calc(100% - 32px));}
+#edRCrow .joined{margin-left:var(--s1); font-size:var(--fs-xs); color:var(--warn);}
 .km-chosen{display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2); justify-content:space-between; background:var(--ok-bg); border:1px solid var(--ok); color:var(--ink); border-radius:var(--r-sm); padding:var(--s2) var(--s3); font-size:var(--fs-sm);}
 @media (min-width: 761px) and (max-width: 1000px){
   .brand h1{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;}
@@ -1113,6 +1114,13 @@ function kmProposals(){
     const before=p.boards.length;
     p.boards=kmSplitWide(p.boards, si);
     if(p.boards.length>before) p.why.push(`材料の幅 ${fmt(si.maxW)}mm より広い板は、何枚かに分けて並べます（はぎ合わせ）`);
+    let pruned=0;
+    for(const b of p.boards){ pruned+=pruneJoinedCorners(b, p.boards).length; if(b.rc && !b.rc.some(Boolean)) b.r=0; }
+    if(km.round){
+      const rounded=p.boards.filter(b=>b.r>0 && b.rc.some(Boolean));
+      p.why.push(rounded.length ? `角の丸み：${[...new Set(rounded.map(b=>b.name.replace(/（.*）/,"")))].join("・")}の、ほかの板がつかない角だけ丸めます（背板や天板がつく角は、くぎを打つ所が減りすき間もできるので丸めない）`
+                                : `角の丸み：この形は、どの角にもほかの板がつくので丸めていません`);
+    }
     return kmEval(p, si);
   }).sort((a,b)=>(b.ok-a.ok));
 }
@@ -1355,10 +1363,13 @@ $("quickDeco").addEventListener("click", e=>{
     toast("角の丸みと穴をなくしました");
   }else{
     const had=!!b.hole; delete b.hole;
-    const cl=cornerLabels(b); b.rc=[0,0,0,0]; b.rc[cl.order[0]]=1; b.rc[cl.order[1]]=1;
+    const cl=cornerLabels(b); b.rc=[0,0,0,0];
     const prof=boardProfile(b);
     b.r=Math.min(q==="r25"?25:10, Math.floor(Math.min(prof.w,prof.h)/2));
-    toast(`「${cl.names[0]}」と「${cl.names[1]}」の角を半径${b.r}mmで丸めました`+(had?"（穴は外しました）":""));
+    const ok=[], skip=[];
+    for(const k of [0,1]){ const ci=cl.order[k]; if(cornerJoined(b,ci,b.r)) skip.push(cl.names[k]); else { b.rc[ci]=1; ok.push(cl.names[k]); } }
+    if(!ok.length){ b.r=0; toast(`「${skip.join("」「")}」の角にはほかの板がつくので、丸めませんでした`); }
+    else toast(`「${ok.join("」と「")}」の角を半径${b.r}mmで丸めました`+(skip.length?`（「${skip.join("」「")}」は板がつくので丸めません）`:"")+(had?"（穴は外しました）":""));
   }
   refreshEditor(); updateAll(true);
 });
@@ -1474,17 +1485,43 @@ function refreshHoleUI(b){
   $("edHoleBox").hidden = !ho;
   if(ho){ $("edHW").value=round1(ho.w); $("edHH").value=round1(ho.h); $("edHU").value=round1(ho.u); $("edHV").value=round1(ho.v); }
 }
+// 角 ci のまわり（半径 r の四角）に、ほかの板がふれているか。ふれている角は丸めない
+function cornerJoined(b, ci, r, boards){
+  const prof=boardProfile(b), a=prof.a, [au,av]=prof.ax;
+  const mn=[b.x,b.y,b.z], mx=[b.x+b.sx,b.y+b.sy,b.z+b.sz];
+  const lo=mn.slice(), hi=mx.slice(), rr=Math.max(r||0, 5);
+  if(ci&1) lo[au]=mx[au]-rr; else hi[au]=mn[au]+rr;
+  if(ci&2) lo[av]=mx[av]-rr; else hi[av]=mn[av]+rr;
+  return (boards||state.boards).some(o=>{
+    if(o===b || o.id===b.id) return false;
+    const omn=[o.x,o.y,o.z], omx=[o.x+o.sx,o.y+o.sy,o.z+o.sz];
+    let touch=0;
+    for(let k=0;k<3;k++){
+      if(omx[k] < lo[k]-0.5 || omn[k] > hi[k]+0.5) return false;
+      if(Math.min(omx[k],hi[k])-Math.max(omn[k],lo[k]) > 0.5) touch++;
+    }
+    return touch>=2;
+  });
+}
+// 板がつく角の丸みを外す。外した角の名前を返す
+function pruneJoinedCorners(b, boards){
+  const out=[]; if(!b.rc || !(b.r>0)) return out;
+  const cl=cornerLabels(b);
+  cl.order.forEach((ci,k)=>{ if(b.rc[ci] && cornerJoined(b,ci,b.r,boards)){ b.rc[ci]=0; out.push(cl.names[k]); } });
+  return out;
+}
 function refreshCornerUI(b){
   $("edR").value = b.r||0;
   const cl=cornerLabels(b);
   $("edRCrow").innerHTML = '<span class="unit">丸める角：</span>' + cl.order.map((ci,k)=>
-    `<label class="check"><input type="checkbox" class="edRC" data-ci="${ci}" ${(b.rc&&b.rc[ci])?"checked":""}>${cl.names[k]}</label>`).join("");
+    `<label class="check"><input type="checkbox" class="edRC" data-ci="${ci}" ${(b.rc&&b.rc[ci])?"checked":""}>${cl.names[k]}${cornerJoined(b,ci,b.r)?'<small class="joined">板がつく</small>':""}</label>`).join("");
   $("edRCrow").querySelectorAll(".edRC").forEach(ch=>{
     ch.addEventListener("change", ()=>{
       const bb=selBoard(); if(!bb) return;
       pushUndo();
       if(!bb.rc) bb.rc=[0,0,0,0];
       bb.rc[+ch.dataset.ci] = ch.checked?1:0;
+      if(ch.checked && cornerJoined(bb,+ch.dataset.ci,bb.r)) toast("⚠ この角にはほかの板がつきます。丸めると、くぎを打つ所が減り、すき間もできます");
       updateAll(true);
     });
   });
