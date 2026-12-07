@@ -46,6 +46,9 @@ header .actions{display:flex; gap:var(--s2); align-items:center; padding-bottom:
 header .actions button{border:1px solid rgba(255,255,255,.35); background:transparent; color:var(--head-ink); min-height:var(--tap); padding:0 var(--s3); border-radius:var(--r-sm); cursor:pointer; font:inherit;}
 header .actions button:hover{background:var(--head-btn);}
 #saveState{font-size:var(--fs-xs); opacity:.9; white-space:nowrap;}
+#whoTag{font-size:var(--fs-xs); max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border:1px solid rgba(255,255,255,.35); border-radius:var(--r-pill); padding:2px var(--s2);}
+#whoTag:empty{display:none;}
+@media (max-width: 1180px){ #whoTag{display:none;} }
 @media (max-width: 1400px){ .brand h1 span{display:none;} }
 
 main{flex:1; overflow:hidden; position:relative; min-height:0;}
@@ -85,7 +88,7 @@ label.check{display:inline-flex; align-items:center; gap:var(--s2); min-height:v
 .seg button + button{border-left:1px solid var(--line);}
 .seg button.on{background:var(--accent-bg); color:var(--accent-text); font-weight:700;}
 .num{font-variant-numeric:tabular-nums;}
-#toast{position:fixed; left:50%; bottom:var(--s5); transform:translate(-50%,20px); background:var(--ink); color:#fff; padding:var(--s3) var(--s4); border-radius:var(--r-sm); box-shadow:var(--shadow-up); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:50; max-width:calc(100% - 32px);}
+#toast{position:fixed; left:50%; top:120px; transform:translate(-50%,-12px); background:var(--ink); color:#fff; padding:var(--s3) var(--s4); border-radius:var(--r-sm); box-shadow:var(--shadow-up); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:50; max-width:calc(100% - 32px);}
 #toast.on{opacity:1; transform:translate(-50%,0);}
 @media (prefers-reduced-motion: reduce){ #toast{transition:none;} }
 
@@ -118,8 +121,7 @@ details.deco summary{min-height:var(--tap); display:flex; align-items:center; cu
 #helpPanel{position:absolute; right:var(--s2); top:60px; width:min(320px, calc(100% - 16px)); background:var(--card); border:1px solid var(--line2); border-radius:var(--r); box-shadow:var(--shadow-up); padding:var(--s3) var(--s4); font-size:var(--fs-sm); line-height:1.7; display:none; z-index:5;}
 #helpPanel.on{display:block;}
 #helpPanel ul{margin-left:1.1em;}
-#dimInfo{left:var(--s2); top:60px; right:60px; pointer-events:none;}
-#dimInfo span{background:rgba(255,255,255,.92); border:1px solid var(--line); border-radius:var(--r-sm); padding:var(--s1) var(--s3); font-size:var(--fs-sm); font-weight:700; line-height:1.5;}
+#dimInfo{width:100%; font-size:var(--fs-sm); font-weight:700; line-height:1.5;}
 #vbar{display:flex; align-items:center; gap:var(--s2) var(--s3); flex-wrap:wrap; padding:var(--s2) var(--s3); background:var(--soft); border-top:1px solid var(--line);}
 #vbar .grp{display:flex; align-items:center; gap:var(--s2);}
 #moveGrp[hidden]{display:none;}
@@ -149,7 +151,7 @@ table.tbl td.r{text-align:right;}
 /* ===== せまい画面 ===== */
 @media (max-width: 760px){
   header{padding:var(--s1) var(--s2) 0;}
-  .brand h1 span, #saveState{display:none;}
+  .brand h1 span, #saveState, .brand svg{display:none;}
   header .actions{order:2; padding-bottom:var(--s1);}
   nav.tabs{order:3; width:100%;}
   nav.tabs button{padding:0 6px; font-size:var(--fs-sm);}
@@ -157,7 +159,8 @@ table.tbl td.r{text-align:right;}
   nav.tabs .long{display:none;}
   header .actions button{padding:0 var(--s2);}
   #tab-design.on{flex-direction:column; overflow-y:auto;}
-  #viewport{flex:none; height:58vh; min-height:340px;}
+  #viewport{flex:none; height:72vh; min-height:420px;}
+  #vbar{padding:var(--s1) var(--s2); gap:var(--s1) var(--s2);}
   #sidebar{width:100%; min-width:0; border-right:none; border-top:1px solid var(--line); overflow:visible; order:2;}
   .padpane{padding:var(--s3) var(--s3) var(--s6);}
 }
@@ -173,7 +176,10 @@ table.tbl td.r{text-align:right;}
   body[data-print=cut] #psViews{display:none;}
   .ps-page + .ps-page{break-before:page;}
   body[data-print=cut] #psCut{break-before:auto;}
-  .ps-page canvas{width:100%; height:auto; display:block;}
+  .ps-page canvas{width:180mm; height:auto; display:block;}
+  .ps-page canvas.cutrow{break-inside:avoid; margin-bottom:2mm;}
+  .ps-note{font-size:10pt; margin:1mm 0 3mm;}
+  #pIso{width:120mm;}
   .ps-title{width:100%; border-collapse:collapse; font-size:11pt; margin-bottom:4mm;}
   .ps-title th, .ps-title td{border:1px solid #000; padding:1.5mm 2mm; text-align:left;}
   .ps-title th{width:16%; background:#eee; font-weight:700;}
@@ -198,6 +204,7 @@ table.tbl td.r{text-align:right;}
   </nav>
   <div class="spacer"></div>
   <div class="actions">
+    <span id="whoTag" title="今の作品と名前"></span>
     <span id="saveState" role="status">✓ 自動保存ずみ</span>
     <button id="btnUndo" title="Ctrl+Z">元に戻す</button>
     <button id="btnRedo" title="Ctrl+Y">やり直す</button>
@@ -206,7 +213,7 @@ table.tbl td.r{text-align:right;}
 <main>
 
 <!-- ============ 1 設計タブ ============ -->
-<div class="tabpane on" id="tab-design">
+<div class="tabpane on" id="tab-design" role="tabpanel">
   <aside id="sidebar">
     <h2>① 作るものを選ぶ</h2>
     <div class="field"><label for="tplKind">種類</label>
@@ -244,6 +251,7 @@ table.tbl td.r{text-align:right;}
       <div class="field"><label for="tplN" id="tplNLabel">棚板の枚数</label><input type="number" id="tplN" value="0" min="0" max="6" inputmode="numeric"></div>
       <div class="field" id="rowBack"><label class="check" style="margin-top:20px"><input type="checkbox" id="tplBack">背板をつける</label></div>
     </div>
+    <p class="hint" id="backHint" hidden>背板は大きな1枚板です。キットの材料（幅150mm）からは取れないので、3 木取り図で幅の広い材料を足そう。</p>
     <button class="btn primary wide" id="btnTpl">この設定で板を作る</button>
     <p class="hint">作ったあと、下の「板の一覧」で1枚ずつ直せます。</p>
 
@@ -309,11 +317,11 @@ table.tbl td.r{text-align:right;}
       </div>
       <button class="btn icon-btn" id="btnHelp" aria-expanded="false" aria-controls="helpPanel" title="操作のしかた">？</button>
       <div id="helpPanel" role="dialog" aria-label="操作のしかた"></div>
-      <div class="ov" id="dimInfo"><span id="dimText"></span></div>
     </div>
     <div id="vbar">
+      <div id="dimInfo"><span id="dimText" class="num"></span></div>
       <div class="grp"><button class="btn icon-btn" id="btnZoomIn" aria-label="拡大">＋</button><button class="btn icon-btn" id="btnZoomOut" aria-label="縮小">－</button><button class="btn" id="btnFit">全体を見る</button></div>
-      <div class="grp" id="moveGrp" hidden><span class="unit">選んだ板を</span><button class="btn" id="btnUp">上へ 5mm</button><button class="btn" id="btnDown">下へ 5mm</button></div>
+      <div class="grp" id="moveGrp" hidden><span class="unit">選んだ板を</span><button class="btn" id="btnUp">上へ</button><button class="btn" id="btnDown">下へ</button></div>
       <label class="grp">組み立て⇔分解<input type="range" id="explode" min="0" max="100" value="0"></label>
       <label class="check"><input type="checkbox" id="chkNails" checked>くぎの位置 ⊕</label>
     </div>
@@ -325,12 +333,14 @@ table.tbl td.r{text-align:right;}
   <div class="padpane">
     <div class="toolrow">
       <h2>三面図（第三角法）</h2><div class="spacer"></div>
-      <label for="viewSel" class="unit">寸法を入れる板</label>
+      <label class="check"><input type="checkbox" id="chkDetail" checked>板ごとの寸法も入れる</label>
+      <label for="viewSel" class="unit">色をつける板</label>
       <select id="viewSel"></select>
       <button class="btn primary" data-print="views">三面図を印刷</button>
     </div>
     <canvas class="sheet" id="cviews"></canvas>
     <p class="legend" id="viewsLegend"></p>
+    <div class="next-step"><button class="btn" data-goto="cut">次は 3 木取り図・部品表 →</button></div>
   </div>
 </div>
 
@@ -362,6 +372,7 @@ table.tbl td.r{text-align:right;}
         <tbody></tbody>
       </table>
     </div>
+    <div class="next-step"><button class="btn" data-goto="export">次は 4 印刷・保存 →</button></div>
   </div>
 </div>
 
@@ -373,17 +384,22 @@ table.tbl td.r{text-align:right;}
       <h3>名前と作品</h3>
       <div class="fields" style="grid-template-columns:repeat(3,80px) 1fr">
         <div class="field"><label for="stNen">年</label><input type="number" id="stNen" min="1" max="3" inputmode="numeric"></div>
-        <div class="field"><label for="stKumi">組</label><input type="number" id="stKumi" min="1" max="20" inputmode="numeric"></div>
+        <div class="field"><label for="stKumi">組</label><input type="text" id="stKumi" maxlength="4"></div>
         <div class="field"><label for="stBan">番</label><input type="number" id="stBan" min="1" max="60" inputmode="numeric"></div>
         <div class="field"><label for="stName">名前</label><input type="text" id="stName" maxlength="20"></div>
       </div>
       <div class="fields two">
         <div class="field"><label for="workName">作品名（ファイル名にも使います）</label><input type="text" id="workName" value="わたしの作品" maxlength="30"></div>
         <div class="field"><label for="material">材質（木の種類）</label>
-          <select id="material"><option>スギ</option><option>ヒノキ</option><option>パイン（マツ）</option><option>キリ</option><option>ラワン合板</option><option>シナ合板</option><option>その他</option></select></div>
+          <select id="material"><option>スギ</option><option>ヒノキ</option><option>パイン（マツ）</option><option>キリ</option><option>ラワン合板</option><option>シナ合板</option><option>その他</option></select>
+          <input type="text" id="materialOther" maxlength="20" placeholder="木の名前" aria-label="材質の名前" hidden style="margin-top:var(--s1)"></div>
       </div>
       <button class="btn primary" data-print="all">提出用に印刷（三面図・木取り図・部品表）</button>
-      <p class="hint">A4たて2ページ。表題らん（名前・材質・尺度・単位）がつきます。</p>
+      <p class="hint">A4たて。表題らん（名前・材質・尺度・単位）がつきます。印刷の設定は「倍率：100％（実際のサイズ）」にすると、図の尺度が正しくなります。</p>
+      <div class="row" style="margin-top:var(--s3); border-top:1px solid var(--line); padding-top:var(--s3)">
+        <button class="btn danger" id="btnNewWork">新しい作品をはじめる（名前も消す）</button>
+        <span class="hint">同じパソコン・タブレットを次の人が使うときに。</span>
+      </div>
     </div>
     <div class="card">
       <h3>3Dプリンタ用 STLファイル</h3>
@@ -418,11 +434,12 @@ table.tbl td.r{text-align:right;}
   <section class="ps-page" id="psViews">
     <table class="ps-title" id="psTitle1"></table>
     <canvas id="pViews"></canvas>
+    <canvas id="pIso" hidden></canvas>
   </section>
   <section class="ps-page" id="psCut">
     <table class="ps-title" id="psTitle2"></table>
     <h2>木取り図</h2>
-    <canvas id="pCut"></canvas>
+    <div id="pCutWrap"></div>
     <h2>部品表</h2>
     <table id="pParts"></table>
   </section>
@@ -481,8 +498,10 @@ function sanitizeBoard(b){
   }
   return o;
 }
+const MAX_BOARDS=200;
 function sanitizeBoards(arr){
   const out=[]; let bad=0; const used=new Set();
+  if(arr.length>MAX_BOARDS){ bad+=arr.length-MAX_BOARDS; arr=arr.slice(0,MAX_BOARDS); }
   for(const b of arr){
     const s=sanitizeBoard(b);
     if(!s){ bad++; continue; }
@@ -699,13 +718,14 @@ $("btnTpl").addEventListener("click", ()=>{
   updateAll();
   toast(msg);
 });
+$("tplBack").addEventListener("change", refreshTplRows);
 $("tplT").addEventListener("change", ()=>{ $("tplTotherWrap").hidden = $("tplT").value!=="other"; });
 // テンプレートごとのおすすめ寸法（教材キット t15×150×600×2 + t15×30×600×2 に収まる目安）
 const TPL_DEFAULTS = {
   shelf:  {W:220, H:200, D:150, n:0},
-  cdrack: {W:160, H:300, D:140, n:1},   // CDケース(高さ125)が立てて入る棚が2段。キットに収まる
-  box:    {W:200, H:80,  D:140, n:0},
-  tray:   {W:200, H:40,  D:140, n:1},
+  cdrack: {W:160, H:300, D:150, n:1},   // CDケース(高さ125)が立てて入る棚が2段。キットに収まる
+  box:    {W:200, H:80,  D:150, n:0},   // 奥行き150＝材料の幅：縦びきしなくてよい
+  tray:   {W:200, H:40,  D:150, n:1},
 };
 function refreshTplRows(){
   const k = $("tplKind").value;
@@ -713,6 +733,7 @@ function refreshTplRows(){
   const fixed = isEx || k==="free";
   $("rowT").hidden = fixed; $("rowWHD").hidden = fixed; $("rowShelf").hidden = fixed;
   $("rowBack").hidden = !(k==="shelf"||k==="cdrack");
+  $("backHint").hidden = $("rowBack").hidden || fixed || !$("tplBack").checked;
   $("tplNLabel").textContent = (k==="box"||k==="tray") ? "仕切り板の枚数" : "棚板の枚数";
   $("tplExInfo").hidden = !isEx;
   if(isEx) $("tplExInfo").textContent = EXAMPLES[k].info + "。材料：t15×150×600 を2枚と t15×30×600 を2枚。";
@@ -727,6 +748,7 @@ $("tplKind").addEventListener("change", ()=>{
 
 /* ================= 板の操作 ================= */
 $("btnAdd").addEventListener("click", ()=>{
+  if(state.boards.length>=MAX_BOARDS){ toast(`板は ${MAX_BOARDS} 枚までです`); return; }
   pushUndo();
   const t = tplThickness()>=3 ? tplThickness() : 15;
   let n = state.boards.length+1;
@@ -749,7 +771,7 @@ function bindEd(id, key){
     if(isNaN(v) || v<lo || v>hi){ el.setAttribute("aria-invalid","true"); return; }
     el.removeAttribute("aria-invalid");
     if(!editSession){ pushUndo(); editSession = true; }
-    b[key] = v;
+    b[key] = Math.round(v*2)/2;   // 0.5mm単位
     if(b.hole) clampHole(b);
     updateAll(true);
   });
@@ -763,8 +785,8 @@ function bindEd(id, key){
 }
 bindEd("edSX","sx"); bindEd("edSY","sy"); bindEd("edSZ","sz");
 bindEd("edX","x"); bindEd("edY","y"); bindEd("edZ","z");
-$("edName").addEventListener("input", ()=>{ const b=selBoard(); if(b){ b.name=$("edName").value.slice(0,30); refreshList(); saveLS(); }});
-$("edName").addEventListener("change", ()=>{ const b=selBoard(); if(b && !b.name.trim()){ b.name="板"; $("edName").value=b.name; refreshList(); saveLS(); }});
+$("edName").addEventListener("input", ()=>{ const b=selBoard(); if(b){ if(!editSession){ pushUndo(); editSession=true; } b.name=$("edName").value.slice(0,30); refreshList(); saveLS(); }});
+$("edName").addEventListener("change", ()=>{ editSession=false; const b=selBoard(); if(b && !b.name.trim()){ b.name="板"; $("edName").value=b.name; refreshList(); saveLS(); }});
 $("edR").addEventListener("input", ()=>{
   const b=selBoard(); if(!b) return;
   const v=parseFloat($("edR").value);
@@ -806,16 +828,23 @@ $("edHoleOn").addEventListener("change", ()=>{
   refreshEditor(); updateAll(true);
 });
 function bindHole(id,key){
-  $(id).addEventListener("input", ()=>{
+  const el=$(id);
+  el.addEventListener("input", ()=>{
     const b=selBoard(); if(!b||!b.hole) return;
-    const v=parseFloat($(id).value);
-    if(isNaN(v)) return;
+    const v=parseFloat(el.value);
+    if(isNaN(v)){ el.setAttribute("aria-invalid","true"); return; }
     if(!editSession){ pushUndo(); editSession=true; }
-    b.hole[key]=v;
+    b.hole[key]=Math.round(v*2)/2;
     clampHole(b);
+    if(Math.abs(b.hole[key]-v)>0.26) el.setAttribute("aria-invalid","true"); else el.removeAttribute("aria-invalid");
     updateAll(true);
   });
-  $(id).addEventListener("change", ()=>{ editSession=false; const b=selBoard(); if(b&&b.hole) refreshHoleUI(b); });
+  el.addEventListener("change", ()=>{
+    editSession=false; const b=selBoard(); if(!b||!b.hole) return;
+    if(el.getAttribute("aria-invalid")) toast(`穴が板からはみ出さないように ${fmt(b.hole[key])}mm にしました（ふちから3mm以上あけます）`);
+    el.removeAttribute("aria-invalid");
+    refreshHoleUI(b);
+  });
 }
 bindHole("edHW","w"); bindHole("edHH","h"); bindHole("edHU","u"); bindHole("edHV","v");
 function refreshHoleUI(b){
@@ -859,6 +888,7 @@ $("rotY").addEventListener("click", ()=>rotSwap("sx","sz"));
 $("rotZ").addEventListener("click", ()=>rotSwap("sx","sy"));
 $("btnDup").addEventListener("click", ()=>{
   const b = selBoard(); if(!b) return;
+  if(state.boards.length>=MAX_BOARDS){ toast(`板は ${MAX_BOARDS} 枚までです`); return; }
   pushUndo();
   const nb = Object.assign({}, b, {id:newId(), name:(b.name+"のコピー").slice(0,30), x:b.x+20, y:b.y+20});
   if(nb.rc) nb.rc=nb.rc.slice();          // 配列・穴は共有しないよう複製
@@ -909,9 +939,10 @@ function bbox(){
 
 /* ================= 3D表示（自前レンダラ） ================= */
 const c3 = $("c3d");
-const cam = { theta:0.6, phi:0.5, dist:900, tx:110, ty:100, tz:75 };
+const cam = { theta:0.785, phi:0.6155, dist:900, tx:110, ty:100, tz:75 };
 let explode = 0;
 $("explode").addEventListener("input", ()=>{ explode = $("explode").value/100; draw3D(); });
+$("explode").addEventListener("change", ()=>{ fitView(); draw3D(); });
 $("btnFit").addEventListener("click", ()=>{ fitView(); draw3D(); });
 const VIEW_PRESETS = { iso:[0.785,0.6155], front:[0,0.001], top:[0,1.5], right:[1.5708,0.001] };
 document.querySelectorAll("#viewSeg button").forEach(btn=>{
@@ -929,7 +960,13 @@ $("btnZoomOut").addEventListener("click", ()=>zoomBy(1.25));
 function nudgeY(d){
   const b=selBoard(); if(!b) return;
   pushUndo();
-  b.y = clamp(round1(b.y+d), -3000, 3000);
+  // 止まる所：5mmの目盛り・床・ほかの板の上下の面（そろう位置）
+  const stops=[0];
+  for(const o of state.boards) if(o!==b) stops.push(o.y, o.y+o.sy, o.y-b.sy, o.y+o.sy-b.sy);
+  const cur=b.y, dir=Math.sign(d);
+  let next = dir>0 ? Math.floor(cur/5+1e-6)*5+5 : Math.ceil(cur/5-1e-6)*5-5;
+  for(const v of stops){ if(dir>0 ? (v>cur+0.05 && v<next) : (v<cur-0.05 && v>next)) next=v; }
+  b.y = clamp(round1(next), -3000, 3000);
   updateAll();
 }
 $("btnUp").addEventListener("click", ()=>nudgeY(5));
@@ -937,6 +974,10 @@ $("btnDown").addEventListener("click", ()=>nudgeY(-5));
 
 function fitView(){
   const {min,max} = bbox();
+  if(explode>0){   // 分解しているときは、ばらした板まで入るように
+    const offs=explodeOffsets();
+    for(const b of state.boards){ const o=offs.get(b.id); for(let a=0;a<3;a++){ const p=[b.x,b.y,b.z][a]+o[a], q=p+[b.sx,b.sy,b.sz][a]; min[a]=Math.min(min[a],p); max[a]=Math.max(max[a],q); } }
+  }
   cam.tx=(min[0]+max[0])/2; cam.ty=(min[1]+max[1])/2; cam.tz=(min[2]+max[2])/2;
   const r = Math.max(60, Math.hypot(max[0]-min[0], max[1]-min[1], max[2]-min[2])/2);
   const w=c3.clientWidth||800, h=c3.clientHeight||600;
@@ -1010,6 +1051,9 @@ function computeNails(){
       const thT   = through===A?asz[a]:bsz[a];
       const thick = Math.min(through.sx, through.sy, through.sz);
       if(thT>30 || Math.abs(thT-thick)>0.01) continue;
+      const other = through===A ? B : A;
+      const otherDepth = [other.sx,other.sy,other.sz][a];
+      if(otherDepth < nailLen(thT)-thT) continue;   // 重ねただけの板：くぎ先が出てしまう（接着や木ねじで）
       // くぎ頭は貫通板の外側（接触面の反対側）の面
       const headAtMax = Math.abs(plane-thMin) < Math.abs(plane-(thMin+thT));
       const head = headAtMax ? thMin+thT : thMin;
@@ -1181,7 +1225,7 @@ function draw3D(){
   const cx=w/2, cy=h/2;
   const proj = p=>{
     const d=[p[0]-eye[0],p[1]-eye[1],p[2]-eye[2]];
-    const z=dot3(d,f); if(z<5) return null;
+    const z=dot3(d,f); if(z<5.9) return null;
     return [cx + dot3(d,r)*fs/z, cy - dot3(d,u)*fs/z, z];
   };
   // 床グリッド
@@ -1211,15 +1255,27 @@ function draw3D(){
   for(const b of state.boards){
     const o = offs.get(b.id)||[0,0,0];
     for(const poly of boardPolys(b,o)){
-      const pts=[]; const fc=[0,0,0]; let ok=true;
-      for(const p of poly.pts){
-        const sp=proj(p); if(!sp){ok=false;break;}
-        pts.push(sp);
-        fc[0]+=p[0]/poly.pts.length; fc[1]+=p[1]/poly.pts.length; fc[2]+=p[2]/poly.pts.length;
+      const fc=[0,0,0];
+      for(const p of poly.pts){ fc[0]+=p[0]/poly.pts.length; fc[1]+=p[1]/poly.pts.length; fc[2]+=p[2]/poly.pts.length; }
+      // 視点のすぐ手前の面で切る（近づいても面が消えないように）
+      const NEAR=6, dz=p=>dot3([p[0]-eye[0],p[1]-eye[1],p[2]-eye[2]],f);
+      let P=poly.pts, clipped=false;
+      if(P.some(p=>dz(p)<NEAR)){
+        if(P.every(p=>dz(p)<NEAR)) continue;
+        const out=[];
+        for(let i=0;i<P.length;i++){
+          const a=P[i], c=P[(i+1)%P.length], da=dz(a), dc=dz(c);
+          if(da>=NEAR) out.push(a);
+          if((da>=NEAR)!==(dc>=NEAR)){ const t=(NEAR-da)/(dc-da); out.push([a[0]+(c[0]-a[0])*t, a[1]+(c[1]-a[1])*t, a[2]+(c[2]-a[2])*t]); }
+        }
+        if(out.length<3) continue;
+        P=out; clipped=true;
       }
+      const pts=[]; let ok=true;
+      for(const p of P){ const sp=proj(p); if(!sp){ok=false;break;} pts.push(sp); }
       if(!ok) continue;
       let hpts=null;
-      if(poly.holePts){
+      if(poly.holePts && !clipped){
         hpts=[];
         for(const p of poly.holePts){ const sp=proj(p); if(!sp){hpts=null;break;} hpts.push(sp); }
       }
@@ -1442,8 +1498,8 @@ c3.addEventListener("wheel", e=>{
 /* --- 操作のしかた --- */
 const coarse = window.matchMedia("(pointer: coarse)").matches;
 $("helpPanel").innerHTML = coarse
-  ? `<b>指での操作</b><ul><li>1本指でなぞる：まわして見る</li><li>2本指でつまむ・広げる：拡大・縮小</li><li>2本指でずらす：見る場所を動かす</li><li>板をタップ：選ぶ（もう一度タップで外す）</li><li>選んだ板をなぞる：床の上で動かす</li><li>上下に動かす：下の「上へ」「下へ」</li></ul>`
-  : `<b>マウスでの操作</b><ul><li>ドラッグ：まわして見る</li><li>ホイール：拡大・縮小</li><li>右ドラッグ／Shift＋ドラッグ：見る場所を動かす</li><li>板をクリック：選ぶ</li><li>選んだ板をドラッグ：床の上で動かす（Ctrl をおしながら＝上下）</li><li>Ctrl＋Z：元に戻す　Delete：選んだ板を消す</li></ul>`;
+  ? `<b>指での操作</b><ul><li>1本指でなぞる：まわして見る</li><li>2本指でつまむ・広げる：拡大・縮小</li><li>2本指でずらす：見る場所を動かす</li><li>板をタップ：選ぶ（何もない所をタップで、選ぶのをやめる）</li><li>選んだ板をなぞる：床の上で動かす</li><li>上下に動かす：下の「上へ」「下へ」</li></ul>`
+  : `<b>マウスでの操作</b><ul><li>ドラッグ：まわして見る</li><li>ホイール：拡大・縮小</li><li>右ドラッグ／Shift＋ドラッグ：見る場所を動かす</li><li>板をクリック：選ぶ（何もない所をクリックで、選ぶのをやめる）</li><li>選んだ板をドラッグ：床の上で動かす（Ctrl をおしながら＝上下）</li><li>Ctrl＋Z：元に戻す　Delete：選んだ板を消す</li></ul>`;
 $("btnHelp").addEventListener("click", ()=>{
   const on=!$("helpPanel").classList.contains("on");
   $("helpPanel").classList.toggle("on", on);
@@ -1522,13 +1578,102 @@ function printScaleN(W,H,D){
   return 100;
 }
 let viewsInfo=null;
-function drawViewsTo(cv, cw, forPrint){
+let detailDims=true;   // 板厚・棚の高さなどを直列寸法で入れる
+// 線分を同じ直線ごとにまとめる（縦・横の線だけ）。sub があれば、その区間（見える線）を引く
+function lineKey(v){ return Math.round(v*10)/10; }
+function groupSegs(segs){
+  const H=new Map(), V=new Map(), other=[];
+  const push=(m,k,iv)=>{ if(!m.has(k)) m.set(k,[]); m.get(k).push(iv); };
+  for(const [a,b] of segs){
+    if(Math.abs(a[1]-b[1])<0.05) push(H, lineKey(a[1]), [Math.min(a[0],b[0]),Math.max(a[0],b[0])]);
+    else if(Math.abs(a[0]-b[0])<0.05) push(V, lineKey(a[0]), [Math.min(a[1],b[1]),Math.max(a[1],b[1])]);
+    else other.push([a,b]);
+  }
+  const mergeIv=iv=>{ iv.sort((p,q)=>p[0]-q[0]); const out=[]; for(const s of iv){ const c=out[out.length-1]; if(c && s[0]<=c[1]+0.3) c[1]=Math.max(c[1],s[1]); else out.push(s.slice()); } return out; };
+  for(const m of [H,V]) for(const [k,iv] of m) m.set(k, mergeIv(iv));
+  return {H,V,other};
+}
+function subtractIv(iv, cut){
+  let out=iv;
+  for(const c of cut||[]){
+    const nx=[];
+    for(const s of out){
+      if(c[1]<=s[0]+0.3 || c[0]>=s[1]-0.3){ nx.push(s); continue; }
+      if(c[0]>s[0]+0.3) nx.push([s[0],c[0]]);
+      if(c[1]<s[1]-0.3) nx.push([c[1],s[1]]);
+    }
+    out=nx;
+  }
+  return out.filter(s=>s[1]-s[0]>0.6);
+}
+function strokeGroups(ctx, g){
+  ctx.beginPath();
+  for(const [y,iv] of g.H) for(const s of iv){ ctx.moveTo(s[0],y); ctx.lineTo(s[1],y); }
+  for(const [x,iv] of g.V) for(const s of iv){ ctx.moveTo(x,s[0]); ctx.lineTo(x,s[1]); }
+  for(const [a,b] of g.other){ ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); }
+  ctx.stroke();
+}
+// 直列寸法：pos＝画面上の区切りの位置（並べた順）、vals＝区切りの実寸
+function dimChain(ctx, pos, vals, fixed, horiz, fz, col){
+  if(pos.length<3) return;
+  ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=0.8;
+  ctx.beginPath();
+  if(horiz){ ctx.moveTo(pos[0],fixed); ctx.lineTo(pos[pos.length-1],fixed); for(const p of pos){ ctx.moveTo(p,fixed-5); ctx.lineTo(p,fixed+5); } }
+  else { ctx.moveTo(fixed,pos[0]); ctx.lineTo(fixed,pos[pos.length-1]); for(const p of pos){ ctx.moveTo(fixed-5,p); ctx.lineTo(fixed+5,p); } }
+  ctx.stroke();
+  ctx.font=`${fz}px sans-serif`; ctx.textAlign="center";
+  let lift=0;
+  for(let i=0;i<pos.length-1;i++){
+    const a=pos[i], b=pos[i+1], len=Math.abs(b-a);
+    if(len>14){ if(horiz){ arrow(ctx,Math.min(a,b),fixed,Math.PI); arrow(ctx,Math.max(a,b),fixed,0); } else { arrow(ctx,fixed,Math.min(a,b),-Math.PI/2); arrow(ctx,fixed,Math.max(a,b),Math.PI/2); } }
+    const t=fmt(Math.abs(vals[i+1]-vals[i]));
+    const tw=ctx.measureText(t).width;
+    const fits = len > tw+6;
+    lift = fits ? 0 : (lift ? 0 : fz+2);   // せまい区間は文字を一段ずらす
+    if(horiz) ctx.fillText(t, (a+b)/2, fixed-4-lift);
+    else { ctx.save(); ctx.translate(fixed-4-lift,(a+b)/2); ctx.rotate(-Math.PI/2); ctx.fillText(t,0,0); ctx.restore(); }
+  }
+  ctx.textAlign="left";
+}
+// 等角図（平行投影）を枠 X,Y,Wd,Ht の中に描く
+function drawIsoIn(ctx, X, Y, Wd, Ht, label){
+  const th=Math.PI/4, ph=Math.asin(Math.tan(Math.PI/6));
+  const back=[Math.cos(ph)*Math.sin(th), Math.sin(ph), Math.cos(ph)*Math.cos(th)];
+  const f=[-back[0],-back[1],-back[2]];
+  const r=norm3(cross3(f,[0,1,0])), u=cross3(r,f);
+  const faces=[]; let x0=1e18,x1=-1e18,y0=1e18,y1=-1e18;
+  for(const b of state.boards) for(const poly of boardPolys(b,[0,0,0])){
+    if(dot3(poly.n,back)<=1e-6) continue;
+    const P=poly.pts.map(p=>[dot3(p,r),-dot3(p,u)]);
+    const H=poly.holePts ? poly.holePts.map(p=>[dot3(p,r),-dot3(p,u)]) : null;
+    for(const q of P){ x0=Math.min(x0,q[0]); x1=Math.max(x1,q[0]); y0=Math.min(y0,q[1]); y1=Math.max(y1,q[1]); }
+    const c=poly.pts.reduce((a,p)=>[a[0]+p[0],a[1]+p[1],a[2]+p[2]],[0,0,0]).map(v=>v/poly.pts.length);
+    faces.push({b,n:poly.n,P,H,d:dot3(c,back)});
+  }
+  if(!faces.length) return;
+  const top=label?18:0;
+  const k=Math.min(Wd/(x1-x0||1),(Ht-top)/(y1-y0||1))*0.94;
+  const ox=X+(Wd-(x1-x0)*k)/2-x0*k, oy=Y+top+(Ht-top-(y1-y0)*k)/2-y0*k;
+  faces.sort((a,b)=>a.d-b.d);
+  ctx.lineWidth=0.9; ctx.strokeStyle=INK;
+  for(const fa of faces){
+    const lam=Math.max(dot3(fa.n,LIGHT),0);
+    ctx.fillStyle=shade(boardColor(fa.b),0.72+0.4*lam);
+    ctx.beginPath();
+    fa.P.forEach((q,i)=>{ const x=ox+q[0]*k, y=oy+q[1]*k; i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.closePath();
+    if(fa.H){ fa.H.forEach((q,i)=>{ const x=ox+q[0]*k, y=oy+q[1]*k; i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.closePath(); }
+    ctx.fill("evenodd"); ctx.stroke();
+  }
+  if(label){ ctx.fillStyle=INK; ctx.font="bold 13px sans-serif"; ctx.fillText(label, X, Y+12); }
+}
+function drawViewsTo(cv, cw, forPrint, opt){
+  opt=opt||{};
   const {min,max}=bbox();
   const W=max[0]-min[0], H=max[1]-min[1], D=max[2]-min[2];
   const N=printScaleN(W,H,D);
   const ML=64, MT=34, GAP=70, MR=30, MB=96;
   let s;
-  if(forPrint) s = (cw/180)/N;   // 1mm(紙) = cw/180 単位
+  if(forPrint) s = (cw/180)/N;   // 紙の1mm = cw/180 単位（印刷では図の幅を180mmにする）
   else s=Math.min((cw-ML-GAP-MR)/(W+D), 640/(H+D));
   s=Math.max(s, 0.01);
   const ch=Math.ceil(MT + D*s + GAP + H*s + MB);
@@ -1538,7 +1683,7 @@ function drawViewsTo(cv, cw, forPrint){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.fillStyle="#fff"; ctx.fillRect(0,0,cw,ch);
   ctx.font="14px sans-serif"; ctx.fillStyle=INK;
-  if(!state.boards.length){ ctx.fillText("板がありません（1 設計 で作ってください）",20,30); return {N, empty:true}; }
+  if(!state.boards.length){ ctx.fillText("板がありません（1 設計 で作ってください）",20,30); return {N, empty:true, ch}; }
   const fz = forPrint ? 11 : 13;   // 図の文字の大きさ
   const defs=viewDefs(min,max);
   const org={ top:[ML, MT], front:[ML, MT+D*s+GAP], right:[ML+W*s+GAP, MT+D*s+GAP] };
@@ -1548,30 +1693,30 @@ function drawViewsTo(cv, cw, forPrint){
     const V=defs[key], [ox,oy]=org[key];
     const S=q=>[ox+q[0]*s, oy+q[1]*s];
     const feet=state.boards.map(b=>boardFoot(b,V));
-    // 選んだ板を薄くぬる
+    // 色をつける板
     if(selB){
       const f=feet.find(f=>f.b===selB);
       ctx.beginPath(); f.outline.forEach((q,i)=>{ const c=S(q); i?ctx.lineTo(c[0],c[1]):ctx.moveTo(c[0],c[1]); }); ctx.closePath();
       ctx.fillStyle="rgba(240,162,78,.28)"; ctx.fill();
     }
-    const runs=[], hidden=[];
+    const runs=[], hiddenExtra=[];
     for(const f of feet){
       const loops=[f.outline]; if(f.hole) loops.push(f.hole);
       for(const L of loops) for(let i=0;i<L.length;i++) edgeRuns(L[i], L[(i+1)%L.length], f.near, feet, f, runs);
-      if(f.holeSide){ const r=f.holeSide; hidden.push([[r[0],r[1]],[r[2],r[1]]],[[r[2],r[1]],[r[2],r[3]]],[[r[2],r[3]],[r[0],r[3]]],[[r[0],r[3]],[r[0],r[1]]]); }
+      if(f.holeSide){ const r=f.holeSide; hiddenExtra.push([[r[0],r[1]],[r[2],r[1]]],[[r[2],r[1]],[r[2],r[3]]],[[r[2],r[3]],[r[0],r[3]]],[[r[0],r[3]],[r[0],r[1]]]); }
     }
     const seg=(r)=>{ const a=[r.p[0]+(r.q[0]-r.p[0])*r.t0, r.p[1]+(r.q[1]-r.p[1])*r.t0], b=[r.p[0]+(r.q[0]-r.p[0])*r.t1, r.p[1]+(r.q[1]-r.p[1])*r.t1]; return [S(a),S(b)]; };
-    // かくれ線（細い破線）
+    const vis=groupSegs(runs.filter(r=>r.vis).map(seg));
+    const hid=groupSegs([...runs.filter(r=>!r.vis).map(seg), ...hiddenExtra.map(h=>[S(h[0]),S(h[1])])]);
+    // 見える線と重なるかくれ線は消し、同じ直線上のかくれ線は1本にまとめる
+    for(const [k,iv] of hid.H) hid.H.set(k, subtractIv(iv, vis.H.get(k)));
+    for(const [k,iv] of hid.V) hid.V.set(k, subtractIv(iv, vis.V.get(k)));
     ctx.strokeStyle=INK; ctx.lineWidth=1; ctx.setLineDash([6,3]);
-    ctx.beginPath();
-    for(const r of runs) if(!r.vis){ const [a,b]=seg(r); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); }
-    for(const h of hidden){ const a=S(h[0]), b=S(h[1]); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); }
-    ctx.stroke(); ctx.setLineDash([]);
-    // 外形線（太い実線）
+    strokeGroups(ctx, hid);
+    ctx.setLineDash([]);
     ctx.lineWidth=forPrint?1.6:1.8; ctx.lineCap="round";
-    ctx.beginPath();
-    for(const r of runs) if(r.vis){ const [a,b]=seg(r); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); }
-    ctx.stroke(); ctx.lineCap="butt";
+    strokeGroups(ctx, vis);
+    ctx.lineCap="butt";
     // くぎ（くぎの頭が手前を向き、ほかの板にかくれていないものだけ）
     if(showNails){
       ctx.strokeStyle=ACCENT; ctx.lineWidth=1.1;
@@ -1596,9 +1741,14 @@ function drawViewsTo(cv, cw, forPrint){
   dimV(ctx, fy, fy+H*s, fx-26, fmt(H), fx, fz);
   dimV(ctx, ty, ty+D*s, tx-26, fmt(D), tx, fz);
   dimH(ctx, sx, sx+D*s, sy+H*s+26, fmt(D), sy+H*s, fz);
-  // 寸法（選んだ板）
-  if(selB){
-    ctx.save();
+  if(detailDims){
+    // 板の区切りごとの直列寸法（板厚・棚の高さ・奥行きの内訳）
+    const cuts=(a,b)=>[...new Set(state.boards.flatMap(o=>[round1(o[a]),round1(o[a]+o[b])]))].sort((p,q)=>p-q);
+    const xs=cuts("x","sx"), ys=cuts("y","sy").reverse(), zs=cuts("z","sz").reverse();
+    dimChain(ctx, xs.map(v=>fx+(v-min[0])*s), xs, fy-42, true, fz, ACCENT_DK);
+    dimChain(ctx, ys.map(v=>fy+(max[1]-v)*s), ys, fx+W*s+24, false, fz, ACCENT_DK);
+    dimChain(ctx, zs.map(v=>sx+(max[2]-v)*s), zs, sy+H*s+52, true, fz, ACCENT_DK);
+  }else if(selB){
     const b=selB;
     const x0=fx+(b.x-min[0])*s, x1=x0+b.sx*s;
     const y0=fy+(max[1]-b.y-b.sy)*s, y1=y0+b.sy*s;
@@ -1606,21 +1756,33 @@ function drawViewsTo(cv, cw, forPrint){
     dimV(ctx, y0, y1, fx+W*s+22, fmt(b.sy), x1, fz, ACCENT_DK);
     const z0=sx+(max[2]-b.z-b.sz)*s, z1=z0+b.sz*s;
     dimH(ctx, z0, z1, sy+H*s+50, fmt(b.sz), sy+(max[1]-b.y)*s, fz, ACCENT_DK);
-    ctx.restore();
+  }
+  // 右上のあき：等角図（参考）
+  if(opt.iso!==false){
+    const iw=cw-MR/2-sx, ih=D*s+GAP-30;
+    if(iw>110 && ih>80) drawIsoIn(ctx, sx, MT-20, iw, ih, "等角図（参考）");
+  }
+  // 印刷：尺度を定規で確かめる目盛り（実物の50mm）
+  if(forPrint){
+    const L=50*s, bx=cw-L-14, by=ch-44;
+    ctx.strokeStyle=INK; ctx.fillStyle=INK; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(bx+L,by);
+    for(let i=0;i<=5;i++){ const x=bx+L*i/5; ctx.moveTo(x,by-(i%5?3:6)); ctx.lineTo(x,by); }
+    ctx.stroke(); ctx.font=`${fz}px sans-serif`; ctx.textAlign="right";
+    ctx.fillText(`実物の50mm（1:${N}）`, bx+L, by-9); ctx.textAlign="left";
   }
   // 図の中の凡例
   ctx.fillStyle=INK; ctx.font=`${fz}px sans-serif`;
   const nailTxt = nails.length && showNails ? `　⊕＝くぎの位置（${nailSummary(nails)}）` : "";
-  const lines=[`第三角法　単位 mm　尺度 1:${N}（A4に印刷したとき）`, `太い実線＝見える線　破線＝かくれ線${nailTxt}`];
-  // 幅に入らないときは折り返す
+  const lines=[`第三角法　単位 mm　尺度 1:${N}（A4に印刷したとき）`+(detailDims?"　茶色の寸法＝板ごとの寸法":""), `太い実線＝見える線　破線＝かくれ線${nailTxt}`];
   const out=[];
   for(const L of lines){
     let cur="";
-    for(const chr of L){ if(ctx.measureText(cur+chr).width > cw-24 && cur){ out.push(cur); cur=chr; } else cur+=chr; }
+    for(const chr of L){ if(ctx.measureText(cur+chr).width > cw-24-(forPrint?170:0) && cur){ out.push(cur); cur=chr; } else cur+=chr; }
     out.push(cur);
   }
   out.slice(-3).forEach((L,i,arr)=>ctx.fillText(L, 12, ch-8-(arr.length-1-i)*(fz+5)));
-  return {N, nails, W, H, D};
+  return {N, nails, W, H, D, ch};
 }
 function arrow(ctx,x,y,ang){
   ctx.beginPath();
@@ -1661,12 +1823,13 @@ function drawViews(){
   viewsInfo = drawViewsTo(cv, contentWidth(cv.parentElement), false);
   // 寸法を入れる板の選択肢
   const sel=$("viewSel");
-  sel.innerHTML = `<option value="">全体の寸法だけ</option>` + state.boards.map((b,i)=>`<option value="${b.id}" ${b.id===state.sel?"selected":""}>${partNo(i)} ${esc(b.name)}</option>`).join("");
+  sel.innerHTML = `<option value="">なし</option>` + state.boards.map((b,i)=>`<option value="${b.id}" ${b.id===state.sel?"selected":""}>${partNo(i)} ${esc(b.name)}</option>`).join("");
   const nails=viewsInfo.nails||[];
   $("viewsLegend").textContent = state.boards.length
-    ? `上＝平面図（真上から）、左下＝正面図、右下＝右側面図。板を選ぶと、その板の寸法が茶色で入ります。` + (nails.length&&showNails ? `くぎの長さは板の厚さの約2.5倍（${nailNote(nails)}）。` : "")
+    ? `上＝平面図（真上から）、左下＝正面図、右下＝右側面図、右上＝等角図（参考）。` + (detailDims ? "茶色の寸法は板の区切りごとの寸法（板厚・棚の高さなど）です。" : "板を選ぶと、その板の寸法が茶色で入ります。") + (nails.length&&showNails ? `くぎの長さは板の厚さの約2.5倍（${nailNote(nails)}）。` : "")
     : "";
 }
+$("chkDetail").addEventListener("change", ()=>{ detailDims=$("chkDetail").checked; drawViews(); });
 $("viewSel").addEventListener("change", ()=>{
   state.sel = $("viewSel").value ? +$("viewSel").value : null;
   refreshList(); refreshEditor(); drawViews(); draw3D();
@@ -1722,33 +1885,28 @@ function computeCutting(){
   return {insts,unplaced,parts,placedIds};
 }
 
-function drawCuttingTo(cv, cw, dprOverride){
-  const res = computeCutting();
+// 材料ごとの木取り図を描く。list＝描く材料、footer＝木目の説明を入れるか
+function drawCutRows(cv, cw, dpr, list, footer){
   const maxLen = Math.max(100, ...state.stock.map(s=>s.len));
   const px = Math.min((cw-30)/maxLen, 1.2);
   let y=10;
   const rows=[];
-  for(const inst of res.insts){ rows.push({inst,y}); y += 24 + inst.w*px + 18; }
-  const ch=Math.max(60,y+6);
-  const dpr=dprOverride || window.devicePixelRatio||1;
+  for(const inst of list){ rows.push({inst,y}); y += 26 + inst.w*px + 18; }
+  const ch=Math.max(footer?60:20, y+(footer?20:0));
   cv.width=Math.round(cw*dpr); cv.height=Math.round(ch*dpr);
   const ctx=cv.getContext("2d");
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.fillStyle="#fff"; ctx.fillRect(0,0,cw,ch);
-  ctx.font="14px sans-serif";
-  if(!res.insts.length){ ctx.fillStyle=INK; ctx.fillText("材料が登録されていません。「＋ 材料を追加」で足そう",16,30); return res; }
+  if(!list.length){ ctx.fillStyle=INK; ctx.font="14px sans-serif"; ctx.fillText("材料が登録されていません。「＋ 材料を追加」で足そう",16,30); return; }
   for(const {inst,y:ry} of rows){
-    ctx.fillStyle=INK; ctx.font="bold 13px sans-serif";
-    ctx.fillText(inst.label, 14, ry+14);
-    const ox=14, oy=ry+22, LW=inst.len*px, LH=inst.w*px;
+    ctx.fillStyle=INK; ctx.font="bold 14px sans-serif";
+    ctx.fillText(inst.label, 14, ry+15);
+    const ox=14, oy=ry+24, LW=inst.len*px, LH=inst.w*px;
     ctx.fillStyle="#f2e2c4";
     ctx.fillRect(ox,oy,LW,LH);
-    // 部品
-    ctx.lineWidth=1.1;
     for(const pt of inst.parts){
-      const rx=ox+pt.x*px, rw=pt.l*px, ryy=oy+pt.y*px, rh=pt.w*px;
       ctx.fillStyle=pt.p.color;
-      ctx.fillRect(rx,ryy,rw,rh);
+      ctx.fillRect(ox+pt.x*px, oy+pt.y*px, pt.l*px, pt.w*px);
     }
     // 木目（材料の長さ方向）
     ctx.strokeStyle="rgba(120,80,30,.22)"; ctx.lineWidth=1;
@@ -1761,13 +1919,13 @@ function drawCuttingTo(cv, cw, dprOverride){
       ctx.strokeRect(rx,ryy,rw,rh);
       ctx.fillStyle=INK;
       const label=`${partNo(pt.p.no)} ${pt.p.name}  ${fmt(pt.w)}×${fmt(pt.l)}`;
-      ctx.font="12px sans-serif";
-      if(rh>=14 && ctx.measureText(label).width < rw-6){
-        ctx.fillText(label, rx+4, ryy+rh/2+4);
-      }else if(rh>=12 && ctx.measureText(partNo(pt.p.no)+pt.p.name).width < rw-4){
-        ctx.fillText(partNo(pt.p.no)+pt.p.name, rx+3, ryy+rh/2+4);
-      }else if(rh>=12 && rw>=14){
-        ctx.fillText(partNo(pt.p.no), rx+2, ryy+rh/2+4);
+      ctx.font="13px sans-serif";
+      if(rh>=15 && ctx.measureText(label).width < rw-6){
+        ctx.fillText(label, rx+4, ryy+rh/2+5);
+      }else if(rh>=13 && ctx.measureText(partNo(pt.p.no)+pt.p.name).width < rw-4){
+        ctx.fillText(partNo(pt.p.no)+pt.p.name, rx+3, ryy+rh/2+5);
+      }else if(rh>=13 && rw>=15){
+        ctx.fillText(partNo(pt.p.no), rx+2, ryy+rh/2+5);
       }
     }
     ctx.strokeStyle="#7a5a30"; ctx.lineWidth=1.4;
@@ -1775,16 +1933,37 @@ function drawCuttingTo(cv, cw, dprOverride){
     // 残り（両端から取るので、余りは真ん中にまとまる）
     const rest=Math.max(0, inst.xR-inst.xL);
     if(rest>1){
-      ctx.fillStyle="#5b5246"; ctx.font="12px sans-serif";
+      ctx.fillStyle="#5b5246"; ctx.font="13px sans-serif";
       const tx=ox+((inst.xL+inst.xR)/2)*px;
-      if(rest*px>64){ ctx.textAlign="center"; ctx.fillText(`残り 約${fmt(rest)}mm`, tx, oy+LH/2+4); ctx.textAlign="left"; }
+      if(rest*px>70){ ctx.textAlign="center"; ctx.fillText(`残り 約${fmt(rest)}mm`, tx, oy+LH/2+5); ctx.textAlign="left"; }
     }
   }
-  // 木目の向きの印
-  ctx.fillStyle="#5b5246"; ctx.font="12px sans-serif";
-  ctx.fillText("横線＝木目（繊維）の向き", 14, ch-4);
+  if(footer){
+    ctx.fillStyle="#5b5246"; ctx.font="13px sans-serif";
+    ctx.fillText(`横線＝木目（繊維）の向き　部品と部品のすき間＝切りしろ ${fmt(state.kerf)}mm`, 14, ch-6);
+  }
+}
+function drawCuttingTo(cv, cw, dprOverride){
+  const res = computeCutting();
+  drawCutRows(cv, cw, dprOverride || window.devicePixelRatio || 1, res.insts, true);
   drawPartsTable(res);
   return res;
+}
+// 印刷用：使う材料だけを1枚ずつ別の図にする（ページの途中で切れないように）
+function buildPrintCut(){
+  const res=computeCutting();
+  drawPartsTable(res);
+  const wrap=$("pCutWrap"); wrap.innerHTML="";
+  const used=res.insts.filter(i=>i.parts.length);
+  used.forEach((inst,i)=>{
+    const c=document.createElement("canvas"); c.className="cutrow";
+    drawCutRows(c, 680, 3, [inst], i===used.length-1);
+    wrap.appendChild(c);
+  });
+  const unused=res.insts.length-used.length;
+  const p=document.createElement("p"); p.className="ps-note";
+  p.textContent = (used.length ? "" : "材料に置けた部品がありません。") + (unused ? `部品を置かない材料 ${unused} 枚は省いています。` : "") + (res.unplaced.length ? `材料に入りきらない部品：${res.unplaced.map(q=>partNo(q.no)+q.name).join("、")}` : "");
+  if(p.textContent) wrap.appendChild(p);
 }
 function drawCutting(){
   const cv=$("ccut");
@@ -1885,15 +2064,29 @@ function titleHTML(N){
 }
 function buildPrint(kind){
   document.body.dataset.print=kind;
-  const info=drawViewsTo($("pViews"), 680, true);
+  // 三面図の下があけば、大きめの等角図を別に入れる（A4たて：使える高さ 約273mm、表題らん 約25mm）
+  let info=drawViewsTo($("pViews"), 680, true, {iso:false});
+  const usedMM = info.ch/(680/180);
+  const restMM = 273 - 28 - usedMM - 6;
+  if(restMM>=55 && !info.empty){
+    const c=$("pIso"); c.hidden=false;
+    const hU=Math.min(100,restMM)*(453/120);   // 幅120mm=453単位
+    c.width=453*3; c.height=Math.round(hU*3);
+    const ctx=c.getContext("2d"); ctx.setTransform(3,0,0,3,0,0); ctx.fillStyle="#fff"; ctx.fillRect(0,0,453,hU);
+    drawIsoIn(ctx, 0, 0, 453, hU, "等角図（参考・尺度なし）");
+  }else{
+    $("pIso").hidden=true;
+    info=drawViewsTo($("pViews"), 680, true);
+  }
   $("psTitle1").innerHTML=titleHTML(info.N);
   $("psTitle2").innerHTML=titleHTML(info.N);
-  drawCuttingTo($("pCut"), 680, 3);
+  buildPrintCut();
   $("pParts").innerHTML=$("partsTable").innerHTML;
 }
 document.querySelectorAll("[data-print]").forEach(btn=>{
   btn.addEventListener("click", ()=>{
     if(!state.boards.length){ toast("板がありません。1 設計 で板を作ってから印刷しよう"); return; }
+    if(btn.dataset.print!=="cut" && !state.student.name.trim() && !confirm("名前が入っていません。このまま印刷しますか？\n（名前は 4 印刷・保存 で入れられます）")) return;
     buildPrint(btn.dataset.print);
     window.print();
   });
@@ -2074,7 +2267,7 @@ $("fileJson").addEventListener("change", e=>{
     state.sel=null;
     $("kerf").value=state.kerf;
     refreshStockTable(); fitView(); updateAll();
-    toast(`読み込みました（板 ${boards.length} 枚）` + (bad?`。こわれていた板 ${bad} 枚はとばしました`:""));
+    toast(`読み込みました（板 ${boards.length} 枚）` + (bad?`。こわれていた板・${MAX_BOARDS}枚をこえた板 ${bad} 枚はとばしました`:""));
   };
   rd.readAsText(f);
   e.target.value="";
@@ -2083,12 +2276,36 @@ $("fileJson").addEventListener("change", e=>{
 function refreshMetaUI(){
   $("stNen").value=state.student.nen; $("stKumi").value=state.student.kumi; $("stBan").value=state.student.ban; $("stName").value=state.student.name;
   $("material").value=state.material;
-  if($("material").value!==state.material){ $("material").value="その他"; }
+  if($("material").value!==state.material){ $("material").value="その他"; $("materialOther").value = state.material==="その他" ? "" : state.material; }
+  $("materialOther").hidden = $("material").value!=="その他";
+  refreshWho();
 }
 for(const [id,k] of [["stNen","nen"],["stKumi","kumi"],["stBan","ban"],["stName","name"]])
-  $(id).addEventListener("input", ()=>{ state.student[k]=$(id).value.slice(0,20); saveLS(); });
-$("material").addEventListener("change", ()=>{ state.material=$("material").value; saveLS(); if(activeTab==="cut") drawCutting(); });
-$("workName").addEventListener("input", saveLS);
+  $(id).addEventListener("input", ()=>{ state.student[k]=$(id).value.slice(0,20); saveLS(); refreshWho(); });
+function refreshWho(){
+  const st=state.student;
+  const who=[st.nen&&st.kumi ? `${st.nen}年${st.kumi}組${st.ban?st.ban+"番":""}` : "", st.name].filter(Boolean).join(" ");
+  $("whoTag").textContent = who ? `${$("workName").value}／${who}` : "";
+}
+$("btnNewWork").addEventListener("click", ()=>{
+  if(!confirm("今の作品と名前を消して、新しい作品をはじめます。よいですか？\n（必要なら先に「ファイルに保存」しておこう）")) return;
+  pushUndo();
+  state.boards=[]; state.sel=null;
+  state.stock=[{t:15,w:150,len:600,count:2},{t:15,w:30,len:600,count:2}]; state.kerf=3;
+  state.student={nen:"",kumi:"",ban:"",name:""}; state.material="スギ";
+  $("workName").value="わたしの作品"; $("kerf").value=3;
+  refreshMetaUI(); refreshStockTable(); updateAll();
+  showTab("design");
+  toast("新しい作品をはじめます。「この設定で板を作る」から始めよう");
+});
+$("material").addEventListener("change", ()=>{
+  const v=$("material").value;
+  $("materialOther").hidden = v!=="その他";
+  state.material = v==="その他" ? ($("materialOther").value.trim()||"その他") : v;
+  saveLS(); refreshWho(); if(activeTab==="cut") drawCutting();
+});
+$("materialOther").addEventListener("input", ()=>{ state.material=$("materialOther").value.trim()||"その他"; saveLS(); });
+$("workName").addEventListener("input", ()=>{ saveLS(); refreshWho(); });
 
 /* ================= 警告（重なり・木取り） ================= */
 function refreshWarns(){
@@ -2219,7 +2436,8 @@ window.addEventListener("resize", ()=>{
 });
 new ResizeObserver(()=>draw3D()).observe($("stage"));
 
-if(!loadLS()){
+const loadedFromLS = loadLS();
+if(!loadedFromLS){
   // 初回：デフォルトの本立てを用意
   state.boards = (function(){
     const t=15,W=220,H=200,D=150; const bs=[];
@@ -2231,8 +2449,10 @@ if(!loadLS()){
     return bs;
   })();
 }
+const hadSaved = loadedFromLS;
 refreshMetaUI();
 refreshTplRows();
+if(hadSaved && state.student.name) setTimeout(()=>toast(`前回の作品「${$("workName").value}」（${state.student.name}）を開きました。別の人は 4 印刷・保存 の「新しい作品をはじめる」から`), 400);
 $("kerf").value=state.kerf;
 refreshStockTable();
 fitView();
