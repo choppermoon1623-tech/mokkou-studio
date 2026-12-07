@@ -508,7 +508,7 @@ table.tbl td.r{text-align:right;}
       <button class="btn" id="btnAddStock">＋ 材料を追加</button>
       <label class="grp row" style="margin:0">切りしろ <input type="number" id="kerf" value="3" min="0" max="10" step="0.5" style="width:88px" inputmode="decimal"> <span class="unit">mm</span></label>
     </div>
-    <p class="hint">切りしろ＝のこぎりで切ってなくなる幅と、かんなで仕上げる分。3〜5mm がめやすです。部品は木目（繊維）の向きが長い方向になるように取ります。</p>
+    <p class="hint">切りしろ＝のこぎりで切ってなくなる幅と、かんなで仕上げる分。3〜5mm がめやすです。部品はふつう、木目（繊維）の向きが長い方向になるように取ります。材料の幅ちょうどの板は、縦に切らずにすむよう90°回して取ることがあります（図に「↻」）。</p>
     <canvas class="sheet" id="ccut" style="margin-top:var(--s3)"></canvas>
     <div class="warnbox ng" id="cutUnplaced" role="status"></div>
     <h3>部品表</h3>
@@ -699,14 +699,14 @@ function undo(){
   if(!undoStack.length){ toast("これ以上は戻せません"); return; }
   editSession=false;
   redoStack.push(snapState());
-  restoreSnap(undoStack.pop());
+  restoreSnap(undoStack.pop()); kmClear();
   toast("1つ前に戻しました");
 }
 function redo(){
   if(!redoStack.length){ toast("やり直せる操作はありません"); return; }
   editSession=false;
   undoStack.push(snapState());
-  restoreSnap(redoStack.pop());
+  restoreSnap(redoStack.pop()); kmClear();
   toast("やり直しました");
 }
 
@@ -1139,7 +1139,7 @@ function kmProposals(){
     const useB = (b.ok&&!a.ok) || (b.ok===a.ok && (b.ok
       ? (b.boards.length<a.boards.length && longest(b)<=longest(a)*1.6) || (b.boards.length===a.boards.length && vol(b)<vol(a)-1)
       : b.unplaced.length<a.unplaced.length || (b.unplaced.length===a.unplaced.length && vol(b)<vol(a)-1)));
-    if(useB) b.why.unshift("物を横向き（よこ・たてを入れかえ）に置くと、材料の幅に入りやすいので、その向きにしました");
+    if(useB && b.ok) b.why.unshift("物を横向き（よこ・たてを入れかえ）に置くと、材料の幅に入りやすいので、その向きにしました");
     return useB ? b : a;
   };
   const list = km.how==="tray" ? [lay(false,true), lay(true,true), lay(false,false)] : [lay(true,true), lay(true,false), lay(false,true)];
@@ -1203,7 +1203,18 @@ function kmRender(){
   if(!kmLast.length){ box.innerHTML=`<div class="err-summary" role="alert">⚠ 材料が登録されていません。3 木取り図 で材料を足そう</div>`; return; }
   const si=kmStockInfo();
   const best=kmLast.findIndex(p=>p.ok);
-  const noneOK = best<0 ? `<div class="warnbox ng" style="display:block">⚠ 材料に入る案がありません。しまう物の数をへらすか、${state.km.how==="stand"?"問2を「まとめて入れる」に":"問2を「立てて並べる」に"}してみよう（3 木取り図 で材料を足す方法もあります）</div>` : "";
+  let maxC=null;
+  if(best<0){
+    // 数を何割にすれば作れるか（同じしまい方のまま）を、2分探索でさがす
+    const items0=state.km.items, okAt=f=>{ state.km.items=items0.map(it=>({...it, c:Math.max(1,Math.floor((it.c||1)*f))})); try{ return kmProposals().some(p=>p.ok); } finally{ state.km.items=items0; } };
+    if(okAt(0.0001)){ let L=0.0001, H=1; for(let k=0;k<8;k++){ const m=(L+H)/2; if(okAt(m)) L=m; else H=m; } maxC=items0.map(it=>Math.max(1,Math.floor((it.c||1)*L))); }
+  }
+  const alt = state.km.how==="stand" ? "問2を「まとめて入れる」に" : "問2を「立てて並べる」に";
+  const noneOK = best<0 ? `<div class="warnbox ng" style="display:block">⚠ この数では、材料に入る案がありません。`+
+    (maxC ? `${state.km.items.map((it,k)=>`${esc(it.name)} ${maxC[k]}こ`).join("・")}までなら、このしまい方で作れます。<br><button class="btn" id="kmUseMax" style="margin-top:var(--s2)">数を${maxC.length===1?maxC[0]+"こ":"へら"}にして案をつくる</button><br>または、`:"")+
+    `${alt}してみよう（3 木取り図 で材料を足す方法もあります）</div>` : "";
+  // 材料の長さの2倍をこえる大きさの案は、作れないので出さない
+  if(best<0){ const big=p=>Math.max(...p.size)>si.maxLen*2; const keep=kmLast.filter(p=>!big(p)); if(keep.length) kmLast=keep; else kmLast=[]; }
   $("kmGo").classList.remove("primary"); $("kmGo").textContent="設計案をつくりなおす";
   box.innerHTML = `<p class="hint">材料（厚さ${fmt(si.t)}mm、幅${fmt(si.maxW)}mmまで、長さ${fmt(si.maxLen)}mmまで）で作れるかを調べました。</p>` + noneOK +
     kmLast.map((p,i)=>`<div class="km-card ${p.ok?"":"ng"} ${i===best?"best":""}">
@@ -1221,6 +1232,7 @@ function kmRender(){
     const saved=state.boards; state.boards=p.boards; try{ drawIsoIn(ctx,6,6,288,138,""); } finally { state.boards=saved; }
   });
   box.querySelectorAll("[data-use]").forEach(b=>b.addEventListener("click",()=>kmApply(kmLast[+b.dataset.use])));
+  if($("kmUseMax")) $("kmUseMax").addEventListener("click", ()=>{ state.km.items.forEach((it,k)=>{ it.c=maxC[k]; }); refreshKmUI(); saveLS(); kmRender(); toast("しまう物の数をへらして、案をつくりなおしました"); });
 }
 function kmFold(p){
   const i=kmLast.indexOf(p);
@@ -1312,21 +1324,30 @@ function stretchBoards(src, a, newE){
       return;
     }
     const lo=mapEnd(o[K]), hi=mapEnd(o[K]+o[S]); out[i][K]=lo; out[i][S]=r05(hi-lo); });
-  // はぎ合わせの板（名前が「…（1/3）」など）は、合計の幅に合わせて材料の幅ずつに分け直す
+  // はぎ合わせ：材料の幅より広くなった板は材料の幅ずつに分け、分けた板（名前が「…（1/3）」など）は合計に合わせて分け直す（入れば1枚にまとめる）
   const maxW=Math.max(0,...state.stock.map(st=>st.w));
-  const groups=new Map();
+  let nid=Math.max(0,...src.map(b=>b.id))+1;
+  const units=[], inGroup=new Set(), groups=new Map();
   src.forEach((o,i)=>{ const mm=/^(.*)（(\d+)\/(\d+)）$/.exec(o.name||""); if(!mm||thin(o)) return; const g=groups.get(mm[1])||[]; g.push(i); groups.set(mm[1],g); });
   for(const [nm,idx] of groups){
-    if(idx.length<2 || !(maxW>0)) continue;
+    if(idx.length<2) continue;
     idx.sort((p,q)=>src[p][K]-src[q][K]);
     if(idx.some((k,m)=>m>0 && Math.abs(src[k][K]-(src[idx[m-1]][K]+src[idx[m-1]][S]))>0.6)) continue;   // この向きに並んで分かれた板だけ
+    idx.forEach(k=>inGroup.add(k)); units.push({nm, idx});
+  }
+  src.forEach((o,i)=>{ if(thin(o) || inGroup.has(i)) return; const b=out[i], ta=thicknessAxis(b), other=[0,1,2].find(x=>x!==a&&x!==ta);
+    if(b[S]>maxW+0.01 && [b.sx,b.sy,b.sz][other]>maxW+0.01) units.push({nm:b.name.replace(/（\d+\/\d+）$/,""), idx:[i]}); });
+  if(maxW>0) for(const {nm,idx} of units){
     const lo=out[idx[0]][K], hi=Math.max(...idx.map(k=>out[k][K]+out[k][S])), tot=r05(hi-lo);
-    let n2=Math.ceil(tot/maxW-1e-6); if(n2>idx.length) continue;
+    const n2=Math.max(1, Math.ceil(tot/maxW-1e-6));
     const rest=tot-maxW*(n2-1);
     const ws = n2===1 ? [tot] : rest>=30 ? [...Array(n2-1).fill(maxW), r05(rest)] : Array(n2).fill(0).map((_,k)=>k<n2-1?Math.floor(tot/n2*2)/2:r05(tot-Math.floor(tot/n2*2)/2*(n2-1)));
+    const pieces=idx.map(k=>out[k]);
+    while(pieces.length<n2){ const nb={...pieces[pieces.length-1], id:nid++, rc:[0,0,0,0], r:0}; delete nb.hole; out.push(nb); pieces.push(nb); }
+    if(n2>1) for(const b of pieces){ delete b.hole; b.rc=[0,0,0,0]; b.r=0; }
     let off=lo;
-    idx.forEach((k,m)=>{ const b=out[k];
-      if(m<n2){ b[K]=off; b[S]=ws[m]; off+=ws[m]; b.name = n2===1 ? nm : `${nm}（${m+1}/${n2}）`; delete b.gone; }
+    pieces.forEach((b,m)=>{
+      if(m<n2){ b[K]=off; b[S]=ws[m]; off+=ws[m]; b.name = (n2===1 ? nm : `${nm}（${m+1}/${n2}）`).slice(0,30); delete b.gone; }
       else { b.gone=true; b[K]=hi; b[S]=0; }
     });
   }
@@ -1374,6 +1395,7 @@ function sizeRange(a){
   const base=state.boards; if(!base.length) return null;
   const E=extentOf(base,a);
   const okAt=v=>boardsOK(stretchBoards(base,a,v),a,base);
+  { const S=["sx","sy","sz"][a]; if(base.every(b=>b[S]<=Math.min(b.sx,b.sy,b.sz)+0.01) && E<=Math.max(...base.map(b=>b[S]))+0.01) return {E:round1(E), lo:Math.floor(E), hi:Math.floor(E), fitsNow:fitsStock(base), fixed:true}; }
   // 今の大きさから1mmずつ確かめ、とちゅうで作れなくなったらそこまで（範囲の中はどの値でも作れる）
   const fitsNow=fitsStock(base);
   const good=v=>{ const bs=stretchBoards(base,a,v); return boardsOK(bs,a,base) && (!fitsNow || fitsStock(bs)); };
@@ -1396,8 +1418,8 @@ function refreshSizeUI(){
       const r=sizeRange(a); szRanges[a]=r; if(!r) continue;
       const R=$("szR"+a), N=$("szN"+a);
       R.min=r.lo; R.max=Math.max(r.hi, r.lo+1); R.value=r.E; N.min=r.lo; N.max=r.hi; N.value=r.E;
-      R.disabled = r.hi<=r.lo && r.E<=r.hi; $("szM"+a).disabled = r.hi<=r.E+0.5;
-      $("szI"+a).textContent = !r.fitsNow ? "今の大きさで材料が足りません" : `${r.lo}〜${r.hi}mm（材料で作れる最大 ${r.hi}mm）`;
+      R.disabled = r.fixed || (r.hi<=r.lo && r.E<=r.hi); $("szM"+a).disabled = r.fixed || r.hi<=r.E+0.5; N.disabled = !!r.fixed;
+      $("szI"+a).textContent = r.fixed ? "板の厚さの向きなので、ここでは変えられません" : !r.fitsNow ? "今の大きさで材料が足りません" : `${r.lo}〜${r.hi}mm（材料で作れる最大 ${r.hi}mm）`;
     }
   }, 250);
 }
@@ -1407,6 +1429,8 @@ function applySize(a, v, live){
   if(szBase && szBase.axis!==a){ szBase=null; }
   if(!szBase){ if(Date.now()-szUndoAt>1500 || szUndoAxis!==a || undoStack.length!==szUndoLen) pushUndo(); szUndoAt=Date.now(); szUndoAxis=a; szUndoLen=undoStack.length; szBase=state.boards.map(b=>JSON.parse(JSON.stringify(b))); szBase.axis=a; }
   state.boards=stretchBoards(szBase, a, v);
+  idSeq=Math.max(idSeq, ...state.boards.map(b=>b.id+1));
+  if(state.sel!=null && !state.boards.some(b=>b.id===state.sel)){ state.sel=null; refreshEditor(); }   // 選んでいた板がまとめられて消えた
   $("szR"+a).value=v; $("szN"+a).value=v;
   updateAll(true);
   if(!live){ szBase=null; refreshSizeUI(); fitView(); draw3D(); }
@@ -2639,7 +2663,7 @@ function computeCutting(){
     });
     return insts; };
   // 1回ぶんの並べ方。sortBy＝並べる順、shortFirst＝材料の長さを使わない向きを先に
-  const packOnce=(sortBy, shortFirst)=>{
+  const packOnce=(sortBy, shortFirst, sqRot)=>{
     const parts=[...parts0].sort(sortBy);
     const insts=mkInsts();
     const order=[...insts].sort((a,b)=>a.w-b.w);   // むだが出ないよう、幅のせまい材料から
@@ -2650,7 +2674,7 @@ function computeCutting(){
         if(Math.abs(inst.t-p.t)>0.11) continue;
         const cand=[{pw:p.w,pl:p.l,rot:false}];
         // 90°回す（木目が短い向きになる）のは、ほぼ正方形か、材料の幅ちょうどで縦びきがいらなくなるときだけ
-        const rotOK = Math.abs(p.l-p.w)>1e-6 && (p.l/p.w<1.6 || (Math.abs(p.l-inst.w)<=0.5 && p.l/p.w<2.05));
+        const rotOK = Math.abs(p.l-p.w)>1e-6 && ((sqRot && p.l/p.w<1.6) || (Math.abs(p.l-inst.w)<=0.5 && p.l/p.w<2.05));
         if(rotOK) cand.push({pw:p.l,pl:p.w,rot:true});
         const exact=o=>Math.abs(o.pw-inst.w)<=0.5;
         let orients=cand.filter(o=>o.pw<=inst.w+1e-6);
@@ -2679,14 +2703,18 @@ function computeCutting(){
     }
     const rip=insts.reduce((a,i)=>a+i.parts.filter(q=>Math.abs(q.w-i.w)>0.5).length,0);
     const used=insts.reduce((a,i)=>a+(i.len-Math.max(0,i.xR-i.xL)),0);
-    return {insts, unplaced, parts, placedIds, rip, used};
+    const rotNE=insts.reduce((a,i)=>a+i.parts.filter(q=>q.rot && Math.abs(q.w-i.w)>0.5).length,0);   // 幅ちょうどでないのに回した板
+    return {insts, unplaced, parts, placedIds, rip, used, rotNE};
   };
   const byL=(a,b)=>b.l-a.l || b.w-a.w, byW=(a,b)=>b.w-a.w || b.l-a.l, byArea=(a,b)=>b.w*b.l-a.w*a.l;
   let best=null;
-  for(const [sb,sf] of [[byL,false],[byL,true],[byW,false],[byW,true],[byArea,true]]){
-    const r=packOnce(sb,sf);
-    if(!best || r.unplaced.length<best.unplaced.length || (r.unplaced.length===best.unplaced.length && (r.rip<best.rip || (r.rip===best.rip && r.used<best.used-0.01)))) best=r;
-    if(best.unplaced.length===0 && best.rip===0) break;
+  for(const sq of [false,true]) for(const [sb,sf] of [[byL,false],[byL,true],[byW,false],[byW,true],[byArea,true]]){
+    if(sq && best && best.unplaced.length===0) break;   // ほぼ正方形の板を回すのは、回さないと入らないときだけ
+    const r=packOnce(sb,sf,sq);
+    const better = !best || r.unplaced.length<best.unplaced.length || (r.unplaced.length===best.unplaced.length &&
+      (r.rip<best.rip || (r.rip===best.rip && (r.rotNE<best.rotNE || (r.rotNE===best.rotNE && r.used<best.used-0.01)))));
+    if(better) best=r;
+    if(best.unplaced.length===0 && best.rip===0 && best.rotNE===0) break;
   }
   return best;
 }
@@ -2724,7 +2752,7 @@ function drawCutRows(cv, cw, dpr, list, footer, maxPx){
       ctx.strokeStyle="#5a3a18"; ctx.lineWidth=1.2;
       ctx.strokeRect(rx,ryy,rw,rh);
       ctx.fillStyle=INK;
-      const label=`${partNo(pt.p.no)} ${pt.p.name}  ${fmt(pt.w)}×${fmt(pt.l)}`;
+      const label=`${partNo(pt.p.no)} ${pt.p.name}  ${fmt(pt.w)}×${fmt(pt.l)}${pt.rot?"  ↻木目は短い向き":""}`;
       ctx.font="13px sans-serif";
       if(rh>=15 && ctx.measureText(label).width < rw-6){
         ctx.fillText(label, rx+4, ryy+rh/2+5);
@@ -2746,7 +2774,7 @@ function drawCutRows(cv, cw, dpr, list, footer, maxPx){
   }
   if(footer){
     ctx.fillStyle="#5b5246"; ctx.font="13px sans-serif";
-    ctx.fillText(`横線＝木目（繊維）の向き　部品と部品のすき間＝切りしろ ${fmt(state.kerf)}mm`, 14, ch-6);
+    ctx.fillText(`横線＝木目（繊維）の向き　部品と部品のすき間＝切りしろ ${fmt(state.kerf)}mm　↻＝縦に切らずにすむよう90°回して取る板`, 14, ch-6);
   }
 }
 function drawCuttingTo(cv, cw, dprOverride){
@@ -2760,11 +2788,11 @@ function buildPrintCut(){
   const res=computeCutting();
   drawPartsTable(res);
   const wrap=$("pCutWrap"); wrap.innerHTML="";
-  $("pParts").classList.toggle("dense", state.boards.length>12);
+  $("pParts").classList.toggle("dense", state.boards.length>10);
   const used=res.insts.filter(i=>i.parts.length);
   used.forEach((inst,i)=>{
     const c=document.createElement("canvas"); c.className="cutrow";
-    drawCutRows(c, 680, 3, [inst], i===used.length-1, state.boards.length>12 ? 0.5 : 0.7);
+    drawCutRows(c, 680, 3, [inst], i===used.length-1, state.boards.length>10 ? 0.5 : 0.7);
     wrap.appendChild(c);
   });
   const unused=res.insts.length-used.length;
@@ -2789,13 +2817,14 @@ function drawCutting(){
 function drawPartsTable(res){
   const tb=$("partsTable").querySelector("tbody");
   const byId=new Map(res.parts.map(p=>[p.id,p]));
+  const rotIds=new Set(res.insts.flatMap(i=>i.parts.filter(q=>q.rot).map(q=>q.p.id)));
   tb.innerHTML="";
   state.boards.forEach((b,i)=>{
     const p=byId.get(b.id);
     const ok=res.placedIds.has(b.id);
     const tr=document.createElement("tr");
     tr.innerHTML=`<td>${partNo(i)}</td><td class="l">${esc(b.name)}</td><td>${esc(state.material)}</td><td class="num">${fmt(p.t)}×${fmt(p.w)}×${fmt(p.l)}</td><td>1</td>`+
-      `<td>${ok?'<span class="okmark">✓ 取れる</span>':'<span class="ngmark">✕ 入らない</span>'}</td>`;
+      `<td>${ok?'<span class="okmark">✓ 取れる</span>'+(rotIds.has(b.id)?'<br><small>↻ 90°回して取る</small>':''):'<span class="ngmark">✕ 入らない</span>'}</td>`;
     tb.appendChild(tr);
   });
   if(!state.boards.length) tb.innerHTML=`<tr><td colspan="6">板がありません</td></tr>`;
