@@ -112,14 +112,14 @@ label.check{display:inline-flex; align-items:center; gap:var(--s2); min-height:v
 #sidebar h2 small{font-size:var(--fs-xs); font-weight:400; color:var(--sub); margin-left:auto;}
 .stepno{display:inline-grid; place-items:center; width:28px; height:28px; flex:0 0 28px; border-radius:50%; background:var(--accent); color:var(--accent-ink); font-size:var(--fs-sm); font-weight:700; font-family:var(--f-body);}
 #sidebar .sub-h.q{display:flex; align-items:center; gap:var(--s2); margin-top:var(--s4);}
-.qno{display:inline-grid; place-items:center; width:22px; height:22px; flex:0 0 22px; border-radius:50%; border:1.5px solid var(--accent); color:var(--accent-text); font-size:var(--fs-xs); font-weight:700;}
+.qno{display:inline-block; padding:0 var(--s2); border-radius:var(--r-pill); border:1.5px solid var(--accent); color:var(--accent-text); font-size:var(--fs-xs); font-weight:700; line-height:20px; white-space:nowrap;}
 .howseg{display:grid; grid-template-columns:1.25fr .9fr 1.25fr; width:100%;}
 .howseg button{display:flex; flex-direction:column; justify-content:center; padding:var(--s2) var(--s1); font-size:var(--fs-sm); line-height:var(--lh-tight); gap:2px;}
 .howseg button small{font-size:var(--fs-xs); color:var(--sub); font-weight:400;}
 .modeseg{display:flex; width:100%; margin-bottom:var(--s3);}
 .modeseg button{flex:1; font-weight:700;}
 .km-probs{display:grid; gap:var(--s2);}
-.km-prob{display:flex; gap:var(--s3); align-items:center; text-align:left; font:inherit; font-size:var(--fs-sm); min-height:56px; padding:var(--s2) var(--s3); background:var(--card); border:1px solid var(--line2); border-radius:var(--r-sm); cursor:pointer; color:var(--ink); line-height:1.45; transition:border-color .12s, background .12s;}
+.km-prob{display:flex; gap:var(--s3); align-items:center; text-align:left; font:inherit; font-size:var(--fs-sm); min-height:52px; padding:var(--s2) var(--s3); background:var(--card); border:1px solid var(--line2); border-radius:var(--r-sm); cursor:pointer; color:var(--ink); line-height:1.45; transition:border-color .12s, background .12s;}
 .km-prob:hover{border-color:var(--accent);}
 .km-prob .ic{display:inline-grid; place-items:center; width:38px; height:38px; flex:0 0 38px; border-radius:var(--r-sm); background:var(--soft); color:var(--accent-text); border:1px solid var(--line);}
 .km-prob .ic svg{width:24px; height:24px;}
@@ -213,6 +213,26 @@ table.tbl td.r{text-align:right;}
   .print-act .btn{width:100%;}
 }
 .card .fields{max-width:640px;}
+.card .fields.stlf{max-width:none; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));}
+#whoSide .unit{white-space:normal;}
+#edRCrow{display:grid; grid-template-columns:1fr 1fr; gap:var(--s1) var(--s3);}
+#edRCrow > .unit{grid-column:1 / -1;}
+#stockTable, #partsTable{width:100%; max-width:820px !important;}
+#tab-views .toolrow .btn.primary{margin-left:auto;}
+.empty{display:flex; flex-direction:column; align-items:center; text-align:center; gap:var(--s2); padding:var(--s5) var(--s4);}
+.empty b{font-size:var(--fs-lg);}
+.empty span{color:var(--sub); font-size:var(--fs-sm);}
+#emptyStage{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow-up); width:min(420px, calc(100% - 32px));}
+.km-chosen{display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2); justify-content:space-between; background:var(--ok-bg); border:1px solid var(--ok); color:var(--ink); border-radius:var(--r-sm); padding:var(--s2) var(--s3); font-size:var(--fs-sm);}
+@media (min-width: 761px) and (max-width: 1000px){
+  .brand h1{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;}
+}
+@media (max-width: 1000px){
+  #saveState{display:none;}
+  nav.tabs .long{display:none;}
+  nav.tabs button{padding:0 var(--s3);}
+}
+@media (max-width: 760px){ #toast{bottom:var(--s4);} }
 .legend{font-size:var(--fs-sm); color:var(--sub); margin-top:var(--s2);}
 
 /* ===== せまい画面 ===== */
@@ -291,29 +311,29 @@ table.tbl td.r{text-align:right;}
       <button data-mode="katachi" aria-pressed="false">形から選ぶ</button>
     </div>
     <div id="komariBox">
-      <div class="sub-h q"><span class="qno">1</span>どんなことに困っている？</div>
+      <div class="sub-h q"><span class="qno">問1</span>どんなことに困っている？</div>
       <div class="km-probs" id="kmProbs"></div>
-      <div class="sub-h q" id="kmHowLbl"><span class="qno">2</span>どうしまう？</div>
+      <div class="sub-h q" id="kmHowLbl"><span class="qno">問2</span>どうしまう？</div>
       <div class="seg howseg" id="kmHow" role="group" aria-labelledby="kmHowLbl">
         <button data-how="stand" aria-pressed="true">立てて並べる<small>本立て・棚</small></button>
         <button data-how="tray" aria-pressed="false">区切る<small>トレー</small></button>
         <button data-how="box" aria-pressed="false">まとめて入れる<small>深い箱</small></button>
       </div>
-      <div class="sub-h q"><span class="qno">3</span>しまう物と、その数</div>
+      <div class="sub-h q"><span class="qno">問3</span>しまう物と、その数</div>
       <div id="kmItems"></div>
       <button class="btn" id="kmAddItem">＋ しまう物を足す</button>
       <p class="hint">寸法は目安です。本物を定規で測って直すと、ぴったりの大きさになります（よこ・たては置いたときの横と縦、厚さは重ねたときの高さ）。</p>
-      <details class="deco" id="kmPlaceBox"><summary><span class="sub-h q" style="margin:0"><span class="qno">4</span>置く場所の大きさ（わかれば）</span></summary>
+      <details class="deco" id="kmPlaceBox"><summary><span class="sub-h q" style="margin:0"><span class="qno">問4</span>置く場所の大きさ・くふう</span></summary>
         <div class="fields">
           <div class="field"><label for="kmPw">幅(mm)</label><input type="number" id="kmPw" min="30" max="3000" inputmode="decimal"></div>
           <div class="field"><label for="kmPh">高さ(mm)</label><input type="number" id="kmPh" min="30" max="3000" inputmode="decimal"></div>
           <div class="field"><label for="kmPd">奥行き(mm)</label><input type="number" id="kmPd" min="30" max="3000" inputmode="decimal"></div>
         </div>
-        <p class="hint">入れると、こえる案に知らせが出ます。</p>
+        <p class="hint">置く場所の大きさ（わかれば）。入れると、こえる案に知らせが出ます。</p>
+        <label class="check"><input type="checkbox" id="kmRound" checked>角を丸くする（手ざわりがやさしい）</label>
+        <label class="check"><input type="checkbox" id="kmBack" checked>本立て・棚に背板をつける（細い材料の桟）</label>
+        <label class="check"><input type="checkbox" id="kmHandle" checked>深い箱には持ち手の穴をあける</label>
       </details>
-      <label class="check"><input type="checkbox" id="kmRound" checked>角を丸くする（手ざわりがやさしい）</label>
-      <label class="check"><input type="checkbox" id="kmBack" checked>本立て・棚に背板をつける（細い材料の桟）</label>
-      <label class="check"><input type="checkbox" id="kmHandle" checked>深い箱には持ち手の穴をあける</label>
       <button class="btn primary wide" id="kmGo" style="margin-top:var(--s2)">設計案をつくる</button>
       <div id="kmResult" aria-live="polite"></div>
     </div>
@@ -379,6 +399,7 @@ table.tbl td.r{text-align:right;}
         <div class="field"><label for="edSY">高さ</label><input type="number" id="edSY" min="1" max="2000" inputmode="decimal"></div>
         <div class="field"><label for="edSZ">奥行き</label><input type="number" id="edSZ" min="1" max="2000" inputmode="decimal"></div>
       </div>
+      <details class="deco" id="posBox"><summary>置く場所・向きを変える</summary>
       <div class="sub-h">置く場所（mm・左下うしろの角）</div>
       <div class="fields">
         <div class="field"><label for="edX">左右</label><input type="number" id="edX" min="-3000" max="3000" inputmode="decimal"></div>
@@ -391,6 +412,7 @@ table.tbl td.r{text-align:right;}
         <button class="btn" id="rotX">前にたおす<small>高さ⇔奥行き</small></button>
         <button class="btn" id="rotY">水平に回す<small>幅⇔奥行き</small></button>
       </div>
+      </details>
       <div class="sub-h">かんたん加工</div>
       <div class="quickdeco" id="quickDeco">
         <button class="btn" data-qd="r10">角を丸める（小）</button>
@@ -436,6 +458,7 @@ table.tbl td.r{text-align:right;}
       </div>
       <button class="btn icon-btn" id="btnHelp" aria-expanded="false" aria-controls="helpPanel" title="操作のしかた">？</button>
       <div id="helpPanel" role="dialog" aria-label="操作のしかた"></div>
+      <div class="empty" id="emptyStage" hidden><b>まだ板がありません</b><span>困りごとから設計案をつくるか、形を選んで板を作ろう。</span><button class="btn primary" id="emptyStageBtn">設計案をつくる</button></div>
     </div>
     <div id="vbar">
       <div id="dimInfo"><span id="dimText" class="num"></span></div>
@@ -457,6 +480,7 @@ table.tbl td.r{text-align:right;}
       <select id="viewSel"></select>
       <button class="btn primary" data-print="views">三面図を印刷</button>
     </div>
+    <div class="empty card" id="emptyViews" hidden><b>まだ板がないので、三面図をかけません</b><span>1 設計 で板を作ると、ここに平面図・正面図・右側面図が出ます。</span><button class="btn primary" data-goto="design">1 設計 へもどる</button></div>
     <canvas class="sheet" id="cviews"></canvas>
     <p class="legend" id="viewsLegend"></p>
     <div class="next-step"><button class="btn" data-goto="cut">次は 3 木取り図・部品表 →</button></div>
@@ -894,11 +918,11 @@ const KM_ITEMS = {
   custom:  {n:"自分で測った物",    w:100, l:150, t:20, g:"jibun"},
 };
 const KM_PROBLEMS = [
-  {id:"books", t:"本やノートがたおれる・ばらばらになる", how:"stand", items:[["bunko",12]]},
-  {id:"cases", t:"CD・DVD・ゲームのケースがちらかる",   how:"stand", items:[["cd",10]]},
-  {id:"kogu",  t:"文房具や小物がまざって探せない",     how:"tray",  items:[["pen",6],["keshi",2],["fusen",1]]},
-  {id:"desk",  t:"机の上の物をまとめて片づけたい",     how:"box",   items:[["remocon",2],["phone",1]]},
-  {id:"free",  t:"自分で考える（しまう物を自分で測る）", how:"stand", items:[["custom",5]]},
+  {id:"books", t:"本やノートがたおれる", how:"stand", items:[["bunko",12]]},
+  {id:"cases", t:"CD・DVD・ゲームがちらかる",   how:"stand", items:[["cd",10]]},
+  {id:"kogu",  t:"文房具や小物が探せない",     how:"tray",  items:[["pen",6],["keshi",2],["fusen",1]]},
+  {id:"desk",  t:"机の上を片づけたい",     how:"box",   items:[["remocon",2],["phone",1]]},
+  {id:"free",  t:"自分で測って考える", how:"stand", items:[["custom",5]]},
 ];
 const KM_ICON = {
   books:'<path d="M4 20V5h4v15M8 20V7h4v13M13.2 7.6l3.9-1 3.3 12.6-3.9 1zM3 20.5h18"/>',
@@ -1126,15 +1150,27 @@ function refreshKmUI(){
   $("kmRound").checked=km.round; $("kmHandle").checked=km.handle; $("kmBack").checked=km.back;
 }
 let kmLast=[];
+function kmClear(){ $("kmResult").innerHTML=""; $("kmGo").classList.add("primary"); $("kmGo").textContent="設計案をつくる"; }
 function kmRender(){
   const box=$("kmResult");
-  const items=state.km.items;
-  const bad=items.some(it=>!(it.c>=1 && it.w>0 && it.l>0 && it.t>0));
-  if(bad){ box.innerHTML=`<div class="err-summary" role="alert">⚠ しまう物の数と寸法に、0より大きい数字を入れよう</div>`; return; }
+  const items=state.km.items, errs=[];
+  const FN={c:["数","1〜99の数を入れよう"], w:["よこ","1mm以上の長さを入れよう"], l:["たて","1mm以上の長さを入れよう"], t:["厚さ","1mm以上の長さを入れよう"]};
+  const ID={c:"kmC", w:"kmW", l:"kmL", t:"kmT"};
+  document.querySelectorAll("#kmItems input").forEach(el=>el.removeAttribute("aria-invalid"));
+  items.forEach((it,i)=>{ for(const f of ["c","w","l","t"]){ if(!(Number(it[f])>0)){ errs.push({id:ID[f]+i, msg:`しまう物 ${i+1}（${it.name}）の${FN[f][0]}が空か0です。${FN[f][1]}`}); } } });
+  if(errs.length){
+    for(const e of errs) $(e.id).setAttribute("aria-invalid","true");
+    box.innerHTML=`<div class="err-summary" role="alert" tabindex="-1"><b>⚠ 設計案をつくれません。直してからもう一度押してね</b><ul>${errs.map(e=>`<li><a href="#${e.id}" data-jump="${e.id}">${esc(e.msg)}</a></li>`).join("")}</ul></div>`;
+    box.querySelectorAll("[data-jump]").forEach(a=>a.addEventListener("click",ev=>{ ev.preventDefault(); $(a.dataset.jump).focus(); }));
+    $("kmGo").classList.add("primary");
+    box.firstChild.focus();
+    return;
+  }
   kmLast=kmProposals();
   if(!kmLast.length){ box.innerHTML=`<div class="err-summary" role="alert">⚠ 材料が登録されていません。3 木取り図 で材料を足そう</div>`; return; }
   const si=kmStockInfo();
   const best=kmLast.findIndex(p=>p.ok);
+  $("kmGo").classList.remove("primary"); $("kmGo").textContent="設計案をつくりなおす";
   box.innerHTML = `<p class="hint">材料（厚さ${fmt(si.t)}mm、幅${fmt(si.maxW)}mmまで、長さ${fmt(si.maxLen)}mmまで）で作れるかを調べました。</p>` +
     kmLast.map((p,i)=>`<div class="km-card ${p.ok?"":"ng"} ${i===best?"best":""}">
       <div class="km-h"><b>案${"ABC"[i]}　${esc(p.title)}</b><span class="km-tags">${i===best?`<span class="km-best">おすすめ</span>`:""}<span class="badge ${p.ok?"ok":"ng"}">${p.ok?"✓ 材料で作れる":"✕ 材料が足りない"}</span></span></div>
@@ -1152,6 +1188,11 @@ function kmRender(){
   });
   box.querySelectorAll("[data-use]").forEach(b=>b.addEventListener("click",()=>kmApply(kmLast[+b.dataset.use])));
 }
+function kmFold(p){
+  const i=kmLast.indexOf(p);
+  $("kmResult").innerHTML=`<div class="km-chosen"><span>✓ <b>案${"ABC"[i]}　${esc(p.title)}</b> で板を作りました</span><button class="btn" id="kmShowAll">ほかの案を見る</button></div>`;
+  $("kmShowAll").addEventListener("click", ()=>kmRender());
+}
 function kmApply(p){
   if(state.boards.length && !confirm(`今の板を消して、「${p.title}」の板を作ります。よいですか？（「元に戻す」で戻せます）`)) return;
   pushUndo();
@@ -1167,31 +1208,32 @@ function kmApply(p){
     $("workName").value=state.km.autoName; refreshWho();
   }
   fitView(); updateAll();
+  kmFold(p);
   $("szHead").scrollIntoView({behavior:"smooth", block:"start"});
-  toast(p.ok ? "板を作りました。「② 大きさを変える」で、のばしたり縮めたりできます" : "板を作りました。材料が足りない板があります（3 木取り図 で確かめよう）");
+  toast(p.ok ? "板を作りました。左の「2 大きさを変える」で、のばしたり縮めたりできます" : "板を作りました。材料が足りない板があります（3 木取り図 で確かめよう）");
 }
 $("modeSeg").addEventListener("click", e=>{ const b=e.target.closest("button[data-mode]"); if(!b) return; state.km.mode=b.dataset.mode; refreshKmUI(); saveLS(); });
 $("kmProbs").addEventListener("click", e=>{
   const b=e.target.closest(".km-prob"); if(!b) return;
   const p=KM_PROBLEMS.find(q=>q.id===b.dataset.prob);
   state.km.prob=p.id; state.km.how=p.how; state.km.items=p.items.map(a=>kmItemFrom(a[0],a[1]));
-  $("kmResult").innerHTML=""; refreshKmUI(); saveLS();
+  kmClear(); refreshKmUI(); saveLS();
   $("kmProbs").querySelector(`[data-prob="${p.id}"]`).focus();
 });
-$("kmHow").addEventListener("click", e=>{ const b=e.target.closest("button[data-how]"); if(!b) return; state.km.how=b.dataset.how; refreshKmUI(); $("kmResult").innerHTML=""; saveLS(); });
+$("kmHow").addEventListener("click", e=>{ const b=e.target.closest("button[data-how]"); if(!b) return; state.km.how=b.dataset.how; refreshKmUI(); kmClear(); saveLS(); });
 $("kmItems").addEventListener("change", e=>{
   const el=e.target, row=el.closest(".km-item"); if(!row || !el.dataset.f) return;
   const i=+row.dataset.i, it=state.km.items[i];
   if(el.dataset.f==="k"){ const c=it.c; state.km.items[i]=kmItemFrom(el.value,c); refreshKmUI(); }
-  else{ const v=parseFloat(el.value); if(isFinite(v) && v>0){ it[el.dataset.f] = el.dataset.f==="c" ? clamp(Math.round(v),1,99) : clamp(v,1,1000); el.removeAttribute("aria-invalid"); } else el.setAttribute("aria-invalid","true"); }
-  $("kmResult").innerHTML=""; saveLS();
+  else{ const v=parseFloat(el.value); it[el.dataset.f] = (isFinite(v) && v>0) ? (el.dataset.f==="c" ? clamp(Math.round(v),1,99) : clamp(v,1,1000)) : null; el.removeAttribute("aria-invalid"); }
+  kmClear(); saveLS();
 });
-$("kmItems").addEventListener("click", e=>{ const b=e.target.closest("[data-del]"); if(!b) return; state.km.items.splice(+b.dataset.del,1); refreshKmUI(); $("kmResult").innerHTML=""; saveLS(); });
+$("kmItems").addEventListener("click", e=>{ const b=e.target.closest("[data-del]"); if(!b) return; state.km.items.splice(+b.dataset.del,1); refreshKmUI(); kmClear(); saveLS(); });
 $("kmAddItem").addEventListener("click", ()=>{ if(state.km.items.length>=6) return; state.km.items.push(kmItemFrom(state.km.how==="stand"?"bunko":"keshi",1)); refreshKmUI(); saveLS(); $("kmK"+(state.km.items.length-1)).focus(); });
 for(const f of ["w","h","d"]) $("kmP"+f).addEventListener("change", ()=>{ const v=parseFloat($("kmP"+f).value); state.km.place[f]=(isFinite(v)&&v>0)?clamp(v,30,3000):""; saveLS(); });
 $("kmRound").addEventListener("change", ()=>{ state.km.round=$("kmRound").checked; saveLS(); });
 $("kmHandle").addEventListener("change", ()=>{ state.km.handle=$("kmHandle").checked; saveLS(); });
-$("kmBack").addEventListener("change", ()=>{ state.km.back=$("kmBack").checked; $("kmResult").innerHTML=""; saveLS(); });
+$("kmBack").addEventListener("change", ()=>{ state.km.back=$("kmBack").checked; kmClear(); saveLS(); });
 $("kmGo").addEventListener("click", ()=>{ kmRender(); const c=$("kmResult").querySelector(".km-card"); if(c) c.scrollIntoView({behavior:"smooth",block:"nearest"}); });
 
 /* ================= 大きさを変える（のばす・ちぢめる） ================= */
@@ -1321,6 +1363,10 @@ $("quickDeco").addEventListener("click", e=>{
   refreshEditor(); updateAll(true);
 });
 
+$("emptyStageBtn").addEventListener("click", ()=>{
+  const k = state.km.mode==="komari" ? "kmGo" : "btnTpl";
+  $(k).scrollIntoView({behavior:"smooth", block:"center"}); $(k).focus();
+});
 /* ================= 板の操作 ================= */
 $("btnAdd").addEventListener("click", ()=>{
   if(state.boards.length>=MAX_BOARDS){ toast(`板は ${MAX_BOARDS} 枚までです`); return; }
@@ -1934,7 +1980,7 @@ function draw3D(){
     const nailTxt = showNails && nails.length ? `　くぎ ${nailSummary(nails)}` : "";
     $("dimText").textContent = `全体 幅${fmt(max[0]-min[0])}×高さ${fmt(max[1]-min[1])}×奥行き${fmt(max[2]-min[2])}mm　板${state.boards.length}枚${nailTxt}`;
   }else{
-    $("dimText").textContent = "板がありません。左の「この設定で板を作る」か「＋ 板を追加」で始めよう";
+    $("dimText").textContent = `板がありません。${startHint()}か「＋ 板を追加」で始めよう`;
   }
 }
 
@@ -2921,11 +2967,11 @@ $("btnNewWork").addEventListener("click", ()=>{
   state.boards=[]; state.sel=null;
   state.stock=[{t:15,w:150,len:600,count:2},{t:15,w:30,len:600,count:2}]; state.kerf=3;
   state.student={nen:"",kumi:"",ban:"",name:""}; state.material="スギ"; state.purpose=""; state.km=kmDefault();
-  $("kmResult").innerHTML=""; refreshKmUI();
+  kmClear(); refreshKmUI();
   $("workName").value="わたしの作品"; $("kerf").value=3;
   refreshMetaUI(); refreshStockTable(); updateAll();
   showTab("design");
-  toast("新しい作品をはじめます。「この設定で板を作る」から始めよう");
+  toast(`新しい作品をはじめます。${startHint()}から始めよう`);
 });
 $("material").addEventListener("change", ()=>{
   const v=$("material").value;
@@ -2977,7 +3023,7 @@ function refreshList(){
     });
     ul.appendChild(li);
   });
-  if(!state.boards.length) ul.innerHTML=`<li class="hint">板はまだありません。上の「この設定で板を作る」か、下の「＋ 板を追加」で始めよう。</li>`;
+  if(!state.boards.length) ul.innerHTML=`<li class="hint">板はまだありません。${startHint().replace("左の","上の")}か、下の「＋ 板を追加」で始めよう。</li>`;
   $("moveGrp").hidden = !selBoard();
 }
 function refreshEditor(){
@@ -3042,6 +3088,13 @@ function loadLS(){
   return false;
 }
 
+function startHint(){ return state.km.mode==="komari" ? "左の「設計案をつくる」" : "左の「この設定で板を作る」"; }
+function refreshEmpty(){
+  const none=!state.boards.length;
+  if(none && $("kmResult").querySelector(".km-chosen")) kmClear();
+  $("emptyStage").hidden=!none; $("emptyViews").hidden=!none; $("cviews").hidden=none; $("viewsLegend").hidden=none;
+  $("emptyStageBtn").textContent = state.km.mode==="komari" ? "設計案をつくる" : "この設定で板を作る";
+}
 function updateAll(keepFocus){
   refreshList();
   if(!keepFocus) refreshEditor();
@@ -3051,6 +3104,7 @@ function updateAll(keepFocus){
   if(activeTab==="cut") drawCutting();
   if(activeTab==="export") refreshStlInfo();
   refreshSizeUI();
+  refreshEmpty();
   saveLS();
 }
 
