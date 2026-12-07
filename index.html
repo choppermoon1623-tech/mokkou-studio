@@ -276,6 +276,7 @@ table.tbl td.r{text-align:right;}
         <p class="hint">入れると、こえる案に知らせが出ます。</p>
       </details>
       <label class="check"><input type="checkbox" id="kmRound" checked>角を丸くする（手ざわりがやさしい）</label>
+      <label class="check"><input type="checkbox" id="kmBack" checked>本立て・棚に背板をつける（細い材料の桟）</label>
       <label class="check"><input type="checkbox" id="kmHandle" checked>深い箱には持ち手の穴をあける</label>
       <button class="btn primary wide" id="kmGo" style="margin-top:var(--s2)">設計案をつくる</button>
       <div id="kmResult" aria-live="polite"></div>
@@ -860,7 +861,7 @@ const KM_PROBLEMS = [
 ];
 const KM_HOW = {stand:"立てて並べる", tray:"区切って入れる（浅め）", box:"まとめて入れる（深め）"};
 function kmItemFrom(k,c){ const d=KM_ITEMS[k]||KM_ITEMS.custom; return {k, name:d.n, c, w:d.w, l:d.l, t:d.t}; }
-function kmDefault(){ const p=KM_PROBLEMS[0]; return {mode:"komari", prob:p.id, how:p.how, items:p.items.map(a=>kmItemFrom(a[0],a[1])), place:{w:"",h:"",d:""}, round:true, handle:true}; }
+function kmDefault(){ const p=KM_PROBLEMS[0]; return {mode:"komari", prob:p.id, how:p.how, items:p.items.map(a=>kmItemFrom(a[0],a[1])), place:{w:"",h:"",d:""}, round:true, handle:true, back:true}; }
 function sanitizeKm(d){
   const km=kmDefault(); if(!d || typeof d!=="object") return km;
   if(d.mode==="katachi") km.mode="katachi";
@@ -877,7 +878,7 @@ function sanitizeKm(d){
     if(its.length) km.items=its;
   }
   if(d.place && typeof d.place==="object") for(const f of ["w","h","d"]){ const v=Number(d.place[f]); km.place[f] = (isFinite(v)&&v>0) ? clamp(v,30,3000) : ""; }
-  km.round = d.round!==false; km.handle = d.handle!==false;
+  km.round = d.round!==false; km.handle = d.handle!==false; km.back = d.back!==false;
   if(typeof d.autoName==="string") km.autoName=d.autoName.slice(0,30);
   return km;
 }
@@ -922,6 +923,26 @@ function kmSplitWide(bs, si){
   }
   return out;
 }
+// 背板：キットと同じく、細い材料（15×30）を側板の後ろに横に渡す。材料に入る本数だけ付ける
+function kmBackSlats(m, W, H, shelfYs, si, opt, why){
+  if(!opt.back) return;
+  const t=si.t, sh=si.widths.find(w=>w>=20 && w<=60) || 30;
+  const cand=[["背板（下）",0],["背板（上）",H-sh]];
+  shelfYs.forEach((y,i)=>cand.push([shelfYs.length>1?`背板（棚うら${i+1}）`:"背板（棚うら）", y+t-sh]));
+  const list=[];
+  for(const c of cand) if(c[1]>=0 && c[1]+sh<=H && list.every(q=>Math.abs(q[1]-c[1])>=sh+5)) list.push(c);
+  const mk=c=>({id:0, name:c[0], x:0, y:c[1], z:-t, sx:W, sy:sh, sz:t, r:0, rc:[0,0,0,0]});
+  let k=list.length;
+  for(; k>=1; k--) if(fitsStock([...m.bs, ...list.slice(0,k).map(mk)])) break;
+  let forced=false;
+  if(k<1){
+    forced=true;
+    if(fitsStock(m.bs)){ why.push(`背板：材料が足りないので付けていません（3 木取り図 で細い材料を足すと付けられます）`); return; }
+    k=Math.min(2,list.length);
+  }
+  for(const c of list.slice(0,k)) m.add(c[0],0,c[1],-t,W,sh,t);
+  why.push(`背板：厚さ${fmt(t)}×幅${fmt(sh)}の細い材料を後ろに${k}本（箱のゆがみを止め、物が後ろに落ちない）`+(!forced && k<list.length?`。材料に入るのは${k}本まで`:""));
+}
 function kmStand(items, si, opt){
   const t=si.t, out=[];
   const T=items.reduce((a,it)=>a+it.c*it.t,0);
@@ -932,15 +953,17 @@ function kmStand(items, si, opt){
   if(D>si.maxW){ dLine=`奥行き：もののよこ ${fmt(wmax)}mm＋10 は材料の幅 ${fmt(si.maxW)}mm をこえるので ${fmt(si.maxW)}mm（少し前に出ます）`; D=si.maxW; }
   else { const D2=snapW(D,si,25); dLine=`奥行き：もののよこ ${fmt(wmax)}mm＋ゆとり10 → ${fmt(D2)}mm`+(D2!==D?"（材料の幅に合わせると縦びきしなくてよい）":""); D=D2; }
   D=Math.max(D,60);
+  if(opt.back) dLine+=`。背板をつけると全体の奥行きは＋${fmt(t)}mm`;
   // 案：本立て（上があいている）
   {
     const m=kmMaker(), H=Math.max(80,c5(hmax*0.6)), W=inner+2*t;
     const sl=m.add("側板（左）",0,0,0,t,H,D), sr=m.add("側板（右）",W-t,0,0,t,H,D);
     m.add("底板",t,0,0,inner,t,D);
     if(opt.round){ const r=Math.max(5,Math.min(30,c5(Math.min(H,D)/5))); for(const s of [sl,sr]){ s.r=r; s.rc=[0,1,0,1]; } }
-    out.push({title:"本立て（上があいている）", good:"出し入れしやすく、机の上に置ける", boards:m.bs,
-      why:[sumLine, `内のりの幅：${fmt(T)}×1.1（取り出すゆとり）＋10 ≒ ${inner}mm`, `幅：内のり ${inner}＋板の厚さ ${fmt(t)}×2 ＝ ${fmt(W)}mm`,
-        `高さ：もののたて ${fmt(hmax)}mm の6割 ≒ ${H}mm（立てた物をささえる高さ）`, dLine]});
+    const why=[sumLine, `内のりの幅：${fmt(T)}×1.1（取り出すゆとり）＋10 ≒ ${inner}mm`, `幅：内のり ${inner}＋板の厚さ ${fmt(t)}×2 ＝ ${fmt(W)}mm`,
+        `高さ：もののたて ${fmt(hmax)}mm の6割 ≒ ${H}mm（立てた物をささえる高さ）`, dLine];
+    kmBackSlats(m, W, H, [], si, opt, why);
+    out.push({title:"本立て（上があいている）", good:"出し入れしやすく、机の上に置ける", boards:m.bs, why});
   }
   // 案：天板つきの棚（材料の長さに入るよう段に分ける）
   const rMin=Math.max(1, Math.ceil(inner/Math.max(1,si.maxLen-2*t)));
@@ -948,13 +971,15 @@ function kmStand(items, si, opt){
     const m=kmMaker(), rowIn=c5(T*1.1/r+10), rowH=c5(hmax+15), W=rowIn+2*t, H=r*rowH+(r+1)*t;
     m.add("側板（左）",0,0,0,t,H-t,D); m.add("側板（右）",W-t,0,0,t,H-t,D);
     m.add("底板",t,0,0,rowIn,t,D);
-    for(let k=1;k<r;k++) m.add("棚板"+(r>2?k:""),t,t+k*rowH+(k-1)*t,0,rowIn,t,D);
+    const shelfYs=[];
+    for(let k=1;k<r;k++){ const y=t+k*rowH+(k-1)*t; shelfYs.push(y); m.add("棚板"+(r>2?k:""),t,y,0,rowIn,t,D); }
     const top=m.add("天板",0,H-t,0,W,t,D);
     if(opt.round){ top.r=10; top.rc=[0,0,1,1]; }
-    return {title: r===1 ? "ラック（天板つき）" : `${r}段の棚（天板つき）`, good: r===1 ? "上にも物が置ける。ほこりが入りにくい" : "横はばをおさえて、たてに積む", boards:m.bs,
-      why:[sumLine, r===1 ? `内のりの幅：${fmt(T)}×1.1＋10 ≒ ${rowIn}mm` : `1段の内のりの幅：${fmt(T)}×1.1÷${r}段＋10 ≒ ${rowIn}mm`,
+    const why=[sumLine, r===1 ? `内のりの幅：${fmt(T)}×1.1＋10 ≒ ${rowIn}mm` : `1段の内のりの幅：${fmt(T)}×1.1÷${r}段＋10 ≒ ${rowIn}mm`,
         `1段の高さ：もののたて ${fmt(hmax)}＋取り出すゆとり15 ≒ ${rowH}mm`, `高さ：${rowH}×${r}段＋板 ${fmt(t)}×${r+1}枚 ＝ ${fmt(H)}mm`,
-        `幅：内のり ${rowIn}＋板の厚さ ${fmt(t)}×2 ＝ ${fmt(W)}mm（天板は左右の側板にのせる）`, dLine]};
+        `幅：内のり ${rowIn}＋板の厚さ ${fmt(t)}×2 ＝ ${fmt(W)}mm（天板は左右の側板にのせる）`, dLine];
+    kmBackSlats(m, W, H, shelfYs, si, opt, why);
+    return {title: r===1 ? "ラック（天板つき）" : `${r}段の棚（天板つき）`, good: r===1 ? "上にも物が置ける。ほこりが入りにくい" : "横はばをおさえて、たてに積む", boards:m.bs, why};
   };
   out.push(shelf(rMin));
   if(T*1.1/(rMin+1) >= 40) out.push(shelf(rMin+1));
@@ -1049,7 +1074,7 @@ function refreshKmUI(){
   km.items.forEach((it,i)=>{ $("kmK"+i).value=it.k; });
   $("kmAddItem").hidden = km.items.length>=6;
   for(const f of ["w","h","d"]) $("kmP"+f).value = km.place[f];
-  $("kmRound").checked=km.round; $("kmHandle").checked=km.handle;
+  $("kmRound").checked=km.round; $("kmHandle").checked=km.handle; $("kmBack").checked=km.back;
 }
 let kmLast=[];
 function kmRender(){
@@ -1116,6 +1141,7 @@ $("kmAddItem").addEventListener("click", ()=>{ if(state.km.items.length>=6) retu
 for(const f of ["w","h","d"]) $("kmP"+f).addEventListener("change", ()=>{ const v=parseFloat($("kmP"+f).value); state.km.place[f]=(isFinite(v)&&v>0)?clamp(v,30,3000):""; saveLS(); });
 $("kmRound").addEventListener("change", ()=>{ state.km.round=$("kmRound").checked; saveLS(); });
 $("kmHandle").addEventListener("change", ()=>{ state.km.handle=$("kmHandle").checked; saveLS(); });
+$("kmBack").addEventListener("change", ()=>{ state.km.back=$("kmBack").checked; $("kmResult").innerHTML=""; saveLS(); });
 $("kmGo").addEventListener("click", ()=>{ kmRender(); const c=$("kmResult").querySelector(".km-card"); if(c) c.scrollIntoView({behavior:"smooth",block:"nearest"}); });
 
 /* ================= 大きさを変える（のばす・ちぢめる） ================= */
