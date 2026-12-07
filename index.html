@@ -42,13 +42,15 @@ nav.tabs button b{display:inline-grid; place-items:center; width:24px; height:24
 nav.tabs button.on{background:var(--bg); color:var(--ink); font-weight:700;}
 nav.tabs button.on b{background:var(--accent); color:var(--accent-ink);}
 .spacer{flex:1;}
-header .actions{display:flex; gap:var(--s2); align-items:center; padding-bottom:var(--s2);}
+header .actions{display:flex; gap:var(--s2); align-items:center; padding-bottom:var(--s2); flex-wrap:nowrap; min-width:0;}
 header .actions button{border:1px solid rgba(255,255,255,.35); background:transparent; color:var(--head-ink); min-height:var(--tap); padding:0 var(--s3); border-radius:var(--r-sm); cursor:pointer; font:inherit;}
 header .actions button:hover{background:var(--head-btn);}
-#saveState{font-size:var(--fs-xs); opacity:.9; white-space:nowrap;}
-#whoTag{font-size:var(--fs-xs); max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border:1px solid rgba(255,255,255,.35); border-radius:var(--r-pill); padding:2px var(--s2);}
+#saveState{font-size:var(--fs-xs); opacity:.9; white-space:nowrap; min-width:8.5em; text-align:right;}
+#whoTag{flex:0 1 220px; min-width:0; font-size:var(--fs-xs); max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border:1px solid rgba(255,255,255,.35); border-radius:var(--r-pill); padding:2px var(--s2);}
 #whoTag:empty{display:none;}
-@media (max-width: 1180px){ #whoTag{display:none;} }
+@media (max-width: 1300px){ #whoTag{display:none;} }
+#whoSide{display:none; background:var(--accent-bg); border:1px solid var(--accent); border-radius:var(--r-sm); padding:var(--s2) var(--s3); font-size:var(--fs-sm); margin-bottom:var(--s3);}
+@media (max-width: 1300px){ #whoSide.has{display:block;} }
 @media (max-width: 1400px){ .brand h1 span{display:none;} }
 
 main{flex:1; overflow:hidden; position:relative; min-height:0;}
@@ -88,7 +90,7 @@ label.check{display:inline-flex; align-items:center; gap:var(--s2); min-height:v
 .seg button + button{border-left:1px solid var(--line);}
 .seg button.on{background:var(--accent-bg); color:var(--accent-text); font-weight:700;}
 .num{font-variant-numeric:tabular-nums;}
-#toast{position:fixed; left:50%; top:120px; transform:translate(-50%,-12px); background:var(--ink); color:#fff; padding:var(--s3) var(--s4); border-radius:var(--r-sm); box-shadow:var(--shadow-up); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:50; max-width:calc(100% - 32px);}
+#toast{position:fixed; left:50%; bottom:96px; transform:translate(-50%,12px); background:var(--ink); color:#fff; padding:var(--s3) var(--s4); border-radius:var(--r-sm); box-shadow:var(--shadow-up); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:50; max-width:calc(100% - 32px);}
 #toast.on{opacity:1; transform:translate(-50%,0);}
 @media (prefers-reduced-motion: reduce){ #toast{transition:none;} }
 
@@ -186,6 +188,8 @@ table.tbl td.r{text-align:right;}
   .ps-page h2{font-size:13pt; margin:4mm 0 2mm;}
   #pParts{width:100%; border-collapse:collapse; font-size:10pt;}
   #pParts th, #pParts td{border:1px solid #000; padding:1mm 2mm; text-align:center;}
+  #pParts tr{break-inside:avoid;}
+  .ps-page h2{break-after:avoid;}
   #pParts td.l{text-align:left;}
 }
 </style>
@@ -197,10 +201,10 @@ table.tbl td.r{text-align:right;}
     <h1>木工設計スタジオ<span>板を組んで、三面図と木取り図をつくる</span></h1>
   </div>
   <nav class="tabs" role="tablist" aria-label="作業の順番">
-    <button data-tab="design" class="on" role="tab" aria-selected="true"><b>1</b>設計</button>
-    <button data-tab="views" role="tab" aria-selected="false"><b>2</b>三面図</button>
-    <button data-tab="cut" role="tab" aria-selected="false"><b>3</b>木取り図<span class="long">・部品表</span></button>
-    <button data-tab="export" role="tab" aria-selected="false"><b>4</b>印刷・保存</button>
+    <button data-tab="design" aria-controls="tab-design" class="on" role="tab" aria-selected="true"><b>1</b>設計</button>
+    <button data-tab="views" aria-controls="tab-views" role="tab" aria-selected="false"><b>2</b>三面図</button>
+    <button data-tab="cut" aria-controls="tab-cut" role="tab" aria-selected="false"><b>3</b>木取り図<span class="long">・部品表</span></button>
+    <button data-tab="export" aria-controls="tab-export" role="tab" aria-selected="false"><b>4</b>印刷・保存</button>
   </nav>
   <div class="spacer"></div>
   <div class="actions">
@@ -215,6 +219,7 @@ table.tbl td.r{text-align:right;}
 <!-- ============ 1 設計タブ ============ -->
 <div class="tabpane on" id="tab-design" role="tabpanel">
   <aside id="sidebar">
+    <div id="whoSide" role="status"></div>
     <h2>① 作るものを選ぶ</h2>
     <div class="field"><label for="tplKind">種類</label>
       <select id="tplKind">
@@ -422,6 +427,7 @@ table.tbl td.r{text-align:right;}
         <button class="btn" id="btnLoadJson">ファイルから読み込む</button>
         <input type="file" id="fileJson" accept=".json,application/json" hidden aria-label="設計データのファイル">
       </div>
+      <div class="err-summary" id="loadErr" role="alert" hidden></div>
       <p class="hint">このブラウザにも自動で保存されます。別のパソコンに移すときや提出するときはファイルに保存しましょう。</p>
     </div>
   </div>
@@ -604,10 +610,10 @@ const EXAMPLES = {
   ]},
   ex_fumidai: { info:"できあがり：幅310×高さ265×奥行き210mm（天板は天板A＋天板B×2を接着）", boards:[
     ["天板A",0,250,30, 310,15,150],
-    ["天板B（前）",0,250,0, 310,15,30, 20,[1,1,0,0]], ["天板B（後）",0,250,180, 310,15,30, 20,[0,0,1,1]],
+    ["天板B（後）",0,250,0, 310,15,30, 20,[1,1,0,0]], ["天板B（前）",0,250,180, 310,15,30, 20,[0,0,1,1]],
     ["側板（左）",15,0,30, 15,250,150], ["側板（右）",280,0,30, 15,250,150],
     ["棚板",30,140,30, 250,15,150],
-    ["まく板（前）",15,220,15, 280,30,15], ["まく板（後）",15,220,180, 280,30,15],
+    ["まく板（後）",15,220,15, 280,30,15], ["まく板（前）",15,220,180, 280,30,15],
   ]},
 };
 // テンプレートの検査。だめなら [{id, msg}] を返す
@@ -725,7 +731,7 @@ const TPL_DEFAULTS = {
   shelf:  {W:220, H:200, D:150, n:0},
   cdrack: {W:160, H:300, D:150, n:1},   // CDケース(高さ125)が立てて入る棚が2段。キットに収まる
   box:    {W:200, H:80,  D:150, n:0},   // 奥行き150＝材料の幅：縦びきしなくてよい
-  tray:   {W:200, H:40,  D:150, n:1},
+  tray:   {W:200, H:45,  D:150, n:1},   // 高さ45＝板30＋底板15：幅30の材料を縦びきしなくてよい
 };
 function refreshTplRows(){
   const k = $("tplKind").value;
@@ -736,7 +742,7 @@ function refreshTplRows(){
   $("backHint").hidden = $("rowBack").hidden || fixed || !$("tplBack").checked;
   $("tplNLabel").textContent = (k==="box"||k==="tray") ? "仕切り板の枚数" : "棚板の枚数";
   $("tplExInfo").hidden = !isEx;
-  if(isEx) $("tplExInfo").textContent = EXAMPLES[k].info + "。材料：t15×150×600 を2枚と t15×30×600 を2枚。";
+  if(isEx) $("tplExInfo").textContent = EXAMPLES[k].info + "。材料：厚さ15×幅150×長さ600mm を2枚と、厚さ15×幅30×長さ600mm を2枚。";
 }
 $("tplKind").addEventListener("change", ()=>{
   const k = $("tplKind").value;
@@ -998,6 +1004,34 @@ function dot3(a,b){ return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; }
 function norm3(a){ const l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; }
 const LIGHT = norm3([0.45,0.85,0.55]);
 
+/* 板を塗る順（奥の板から）。板は軸にそろった直方体なので、2枚のあいだには「分ける面」がある。
+   その面の、視点がある側の板をあとに塗る。posNear(a,面の位置)＝その軸の大きい側が視点側なら true。
+   items：{mn,mx,key（遠さ。大きいほど先）}。輪ができたときだけ遠さの順で補う。 */
+function paintOrder(items, posNear){
+  const n=items.length, after=Array.from({length:n},()=>[]), indeg=new Array(n).fill(0);
+  for(let i=0;i<n;i++) for(let j=i+1;j<n;j++){
+    const A=items[i], B=items[j];
+    for(let a=0;a<3;a++){
+      let lo=-1, hi=-1;   // lo＝軸の小さい側の板
+      if(A.mx[a] <= B.mn[a]+0.01){ lo=i; hi=j; }
+      else if(B.mx[a] <= A.mn[a]+0.01){ lo=j; hi=i; }
+      else continue;
+      const plane=(items[lo].mx[a]+items[hi].mn[a])/2;
+      const first = posNear(a,plane) ? lo : hi, last = first===lo ? hi : lo;
+      after[first].push(last); indeg[last]++;
+      break;
+    }
+  }
+  const done=new Array(n).fill(false), order=[];
+  for(let k=0;k<n;k++){
+    let best=-1;
+    for(let i=0;i<n;i++) if(!done[i] && indeg[i]===0 && (best<0 || items[i].key>items[best].key)) best=i;
+    if(best<0){ for(let i=0;i<n;i++) if(!done[i] && (best<0 || items[i].key>items[best].key)) best=i; }
+    done[best]=true; order.push(best);
+    for(const j of after[best]) indeg[j]--;
+  }
+  return order;
+}
 function explodeOffsets(){
   const offs = new Map();
   if(!state.boards.length) return offs;
@@ -1053,7 +1087,7 @@ function computeNails(){
       if(thT>30 || Math.abs(thT-thick)>0.01) continue;
       const other = through===A ? B : A;
       const otherDepth = [other.sx,other.sy,other.sz][a];
-      if(otherDepth < nailLen(thT)-thT) continue;   // 重ねただけの板：くぎ先が出てしまう（接着や木ねじで）
+      if(otherDepth < nailLen(thT)-thT+2) continue;   // 重ねただけの板：くぎ先が出てしまう（接着や木ねじで）
       // くぎ頭は貫通板の外側（接触面の反対側）の面
       const headAtMax = Math.abs(plane-thMin) < Math.abs(plane-(thMin+thT));
       const head = headAtMax ? thMin+thT : thMin;
@@ -1281,10 +1315,14 @@ function draw3D(){
       }
       const view=[eye[0]-fc[0], eye[1]-fc[1], eye[2]-fc[2]];
       if(dot3(poly.n,view)<=0) continue;
-      faces.push({b, n:poly.n, pts, hpts, depth:Math.hypot(view[0],view[1],view[2])});
+      faces.push({b, o, n:poly.n, pts, hpts, depth:Math.hypot(view[0],view[1],view[2])});
     }
   }
-  faces.sort((a,b)=>b.depth-a.depth);
+  // 板ごとの順（分ける面で決める）→ 板の中は遠い面から
+  const items=state.boards.map(b=>{ const o=offs.get(b.id)||[0,0,0]; const mn=[b.x+o[0],b.y+o[1],b.z+o[2]], mx=[mn[0]+b.sx,mn[1]+b.sy,mn[2]+b.sz];
+    return {mn, mx, key:Math.hypot((mn[0]+mx[0])/2-eye[0],(mn[1]+mx[1])/2-eye[1],(mn[2]+mx[2])/2-eye[2])}; });
+  const rank=new Map(); paintOrder(items,(a,plane)=>eye[a]>plane).forEach((idx,k)=>rank.set(state.boards[idx].id,k));
+  faces.sort((a,b)=> (rank.get(a.b.id)-rank.get(b.b.id)) || (b.depth-a.depth));
   for(const fa of faces){
     const sel = fa.b.id===state.sel;
     const lam = Math.max(dot3(fa.n,LIGHT),0);
@@ -1573,12 +1611,12 @@ function edgeRuns(p,q,depth,feet,self,out){
 function printScaleN(W,H,D){
   for(const N of [1,2,5,10,20,50]){
     const s=1/N;   // 紙のmm / 実物のmm
-    if((W+D)*s + 44 <= 180 && (H+D)*s + 54 <= 205) return N;
+    if((W+D)*s + 44 <= 180 && (H+D)*s + 58 <= 205) return N;
   }
   return 100;
 }
 let viewsInfo=null;
-let detailDims=true;   // 板厚・棚の高さなどを直列寸法で入れる
+let detailDims = window.innerWidth>=600;   // 板厚・棚の高さなどを直列寸法で入れる（せまい画面では最初は切る）
 // 線分を同じ直線ごとにまとめる（縦・横の線だけ）。sub があれば、その区間（見える線）を引く
 function lineKey(v){ return Math.round(v*10)/10; }
 function groupSegs(segs){
@@ -1614,26 +1652,34 @@ function strokeGroups(ctx, g){
   ctx.stroke();
 }
 // 直列寸法：pos＝画面上の区切りの位置（並べた順）、vals＝区切りの実寸
-function dimChain(ctx, pos, vals, fixed, horiz, fz, col){
-  if(pos.length<3) return;
+function dimChain(ctx, pos, vals, fixed, horiz, fz, col, from){
+  if(pos.length<3) return true;
+  if(pos.length-1>20) return false;   // 区切りが多すぎるときは入れない
   ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=0.8;
   ctx.beginPath();
-  if(horiz){ ctx.moveTo(pos[0],fixed); ctx.lineTo(pos[pos.length-1],fixed); for(const p of pos){ ctx.moveTo(p,fixed-5); ctx.lineTo(p,fixed+5); } }
-  else { ctx.moveTo(fixed,pos[0]); ctx.lineTo(fixed,pos[pos.length-1]); for(const p of pos){ ctx.moveTo(fixed-5,p); ctx.lineTo(fixed+5,p); } }
+  const d = from===undefined ? 0 : (fixed>from?1:-1);
+  if(horiz){
+    ctx.moveTo(pos[0],fixed); ctx.lineTo(pos[pos.length-1],fixed);
+    for(const p of pos){ if(from!==undefined){ ctx.moveTo(p,from+2*d); ctx.lineTo(p,fixed+4*d); } else { ctx.moveTo(p,fixed-5); ctx.lineTo(p,fixed+5); } }
+  }else{
+    ctx.moveTo(fixed,pos[0]); ctx.lineTo(fixed,pos[pos.length-1]);
+    for(const p of pos){ if(from!==undefined){ ctx.moveTo(from+2*d,p); ctx.lineTo(fixed+4*d,p); } else { ctx.moveTo(fixed-5,p); ctx.lineTo(fixed+5,p); } }
+  }
   ctx.stroke();
   ctx.font=`${fz}px sans-serif`; ctx.textAlign="center";
-  let lift=0;
+  let flip=false;
   for(let i=0;i<pos.length-1;i++){
     const a=pos[i], b=pos[i+1], len=Math.abs(b-a);
     if(len>14){ if(horiz){ arrow(ctx,Math.min(a,b),fixed,Math.PI); arrow(ctx,Math.max(a,b),fixed,0); } else { arrow(ctx,fixed,Math.min(a,b),-Math.PI/2); arrow(ctx,fixed,Math.max(a,b),Math.PI/2); } }
     const t=fmt(Math.abs(vals[i+1]-vals[i]));
     const tw=ctx.measureText(t).width;
     const fits = len > tw+6;
-    lift = fits ? 0 : (lift ? 0 : fz+2);   // せまい区間は文字を一段ずらす
-    if(horiz) ctx.fillText(t, (a+b)/2, fixed-4-lift);
-    else { ctx.save(); ctx.translate(fixed-4-lift,(a+b)/2); ctx.rotate(-Math.PI/2); ctx.fillText(t,0,0); ctx.restore(); }
+    flip = fits ? false : !flip;   // せまい区間は、寸法線の反対側へ交互に出す
+    if(horiz) ctx.fillText(t, (a+b)/2, flip ? fixed+fz+3 : fixed-4);
+    else { ctx.save(); ctx.translate(flip ? fixed+fz+3 : fixed-4,(a+b)/2); ctx.rotate(-Math.PI/2); ctx.fillText(t,0,0); ctx.restore(); }
   }
   ctx.textAlign="left";
+  return true;
 }
 // 等角図（平行投影）を枠 X,Y,Wd,Ht の中に描く
 function drawIsoIn(ctx, X, Y, Wd, Ht, label){
@@ -1654,7 +1700,9 @@ function drawIsoIn(ctx, X, Y, Wd, Ht, label){
   const top=label?18:0;
   const k=Math.min(Wd/(x1-x0||1),(Ht-top)/(y1-y0||1))*0.94;
   const ox=X+(Wd-(x1-x0)*k)/2-x0*k, oy=Y+top+(Ht-top-(y1-y0)*k)/2-y0*k;
-  faces.sort((a,b)=>a.d-b.d);
+  const items=state.boards.map(b=>({mn:[b.x,b.y,b.z], mx:[b.x+b.sx,b.y+b.sy,b.z+b.sz], key:-dot3([b.x+b.sx/2,b.y+b.sy/2,b.z+b.sz/2],back)}));
+  const rank=new Map(); paintOrder(items,(a)=>back[a]>0).forEach((idx,k)=>rank.set(state.boards[idx].id,k));
+  faces.sort((a,b)=> (rank.get(a.b.id)-rank.get(b.b.id)) || (a.d-b.d));
   ctx.lineWidth=0.9; ctx.strokeStyle=INK;
   for(const fa of faces){
     const lam=Math.max(dot3(fa.n,LIGHT),0);
@@ -1671,7 +1719,7 @@ function drawViewsTo(cv, cw, forPrint, opt){
   const {min,max}=bbox();
   const W=max[0]-min[0], H=max[1]-min[1], D=max[2]-min[2];
   const N=printScaleN(W,H,D);
-  const ML=64, MT=34, GAP=70, MR=30, MB=96;
+  const ML=64, MT=34, GAP=70, MR=30, MB=112;
   let s;
   if(forPrint) s = (cw/180)/N;   // 紙の1mm = cw/180 単位（印刷では図の幅を180mmにする）
   else s=Math.min((cw-ML-GAP-MR)/(W+D), 640/(H+D));
@@ -1741,13 +1789,14 @@ function drawViewsTo(cv, cw, forPrint, opt){
   dimV(ctx, fy, fy+H*s, fx-26, fmt(H), fx, fz);
   dimV(ctx, ty, ty+D*s, tx-26, fmt(D), tx, fz);
   dimH(ctx, sx, sx+D*s, sy+H*s+26, fmt(D), sy+H*s, fz);
+  let chainOK=1, isoDrawn=false;
   if(detailDims){
     // 板の区切りごとの直列寸法（板厚・棚の高さ・奥行きの内訳）
     const cuts=(a,b)=>[...new Set(state.boards.flatMap(o=>[round1(o[a]),round1(o[a]+o[b])]))].sort((p,q)=>p-q);
     const xs=cuts("x","sx"), ys=cuts("y","sy").reverse(), zs=cuts("z","sz").reverse();
-    dimChain(ctx, xs.map(v=>fx+(v-min[0])*s), xs, fy-42, true, fz, ACCENT_DK);
-    dimChain(ctx, ys.map(v=>fy+(max[1]-v)*s), ys, fx+W*s+24, false, fz, ACCENT_DK);
-    dimChain(ctx, zs.map(v=>sx+(max[2]-v)*s), zs, sy+H*s+52, true, fz, ACCENT_DK);
+    chainOK = dimChain(ctx, xs.map(v=>fx+(v-min[0])*s), xs, fy-42, true, fz, ACCENT_DK, fy)
+      & dimChain(ctx, ys.map(v=>fy+(max[1]-v)*s), ys, fx+W*s+24, false, fz, ACCENT_DK, fx+W*s)
+      & dimChain(ctx, zs.map(v=>sx+(max[2]-v)*s), zs, sy+H*s+52, true, fz, ACCENT_DK, sy+H*s);
   }else if(selB){
     const b=selB;
     const x0=fx+(b.x-min[0])*s, x1=x0+b.sx*s;
@@ -1760,11 +1809,11 @@ function drawViewsTo(cv, cw, forPrint, opt){
   // 右上のあき：等角図（参考）
   if(opt.iso!==false){
     const iw=cw-MR/2-sx, ih=D*s+GAP-30;
-    if(iw>110 && ih>80) drawIsoIn(ctx, sx, MT-20, iw, ih, "等角図（参考）");
+    if(iw>110 && ih>80){ drawIsoIn(ctx, sx, MT-20, iw, ih, "等角図（参考）"); isoDrawn=true; }
   }
   // 印刷：尺度を定規で確かめる目盛り（実物の50mm）
   if(forPrint){
-    const L=50*s, bx=cw-L-14, by=ch-44;
+    const L=50*s, bx=cw-L-14, by=ch-10;
     ctx.strokeStyle=INK; ctx.fillStyle=INK; ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(bx+L,by);
     for(let i=0;i<=5;i++){ const x=bx+L*i/5; ctx.moveTo(x,by-(i%5?3:6)); ctx.lineTo(x,by); }
@@ -1774,7 +1823,7 @@ function drawViewsTo(cv, cw, forPrint, opt){
   // 図の中の凡例
   ctx.fillStyle=INK; ctx.font=`${fz}px sans-serif`;
   const nailTxt = nails.length && showNails ? `　⊕＝くぎの位置（${nailSummary(nails)}）` : "";
-  const lines=[`第三角法　単位 mm　尺度 1:${N}（A4に印刷したとき）`+(detailDims?"　茶色の寸法＝板ごとの寸法":""), `太い実線＝見える線　破線＝かくれ線${nailTxt}`];
+  const lines=[`第三角法　単位 mm　尺度 1:${N}（A4に印刷したとき）`+(detailDims ? (chainOK ? "　茶色の寸法＝板ごとの寸法" : "　板が多いので板ごとの寸法は省きました") : ""), `太い実線＝見える線　破線＝かくれ線${nailTxt}`];
   const out=[];
   for(const L of lines){
     let cur="";
@@ -1782,7 +1831,7 @@ function drawViewsTo(cv, cw, forPrint, opt){
     out.push(cur);
   }
   out.slice(-3).forEach((L,i,arr)=>ctx.fillText(L, 12, ch-8-(arr.length-1-i)*(fz+5)));
-  return {N, nails, W, H, D, ch};
+  return {N, nails, W, H, D, ch, isoDrawn};
 }
 function arrow(ctx,x,y,ang){
   ctx.beginPath();
@@ -1826,9 +1875,10 @@ function drawViews(){
   sel.innerHTML = `<option value="">なし</option>` + state.boards.map((b,i)=>`<option value="${b.id}" ${b.id===state.sel?"selected":""}>${partNo(i)} ${esc(b.name)}</option>`).join("");
   const nails=viewsInfo.nails||[];
   $("viewsLegend").textContent = state.boards.length
-    ? `上＝平面図（真上から）、左下＝正面図、右下＝右側面図、右上＝等角図（参考）。` + (detailDims ? "茶色の寸法は板の区切りごとの寸法（板厚・棚の高さなど）です。" : "板を選ぶと、その板の寸法が茶色で入ります。") + (nails.length&&showNails ? `くぎの長さは板の厚さの約2.5倍（${nailNote(nails)}）。` : "")
+    ? `上＝平面図（真上から）、左下＝正面図、右下＝右側面図${viewsInfo.isoDrawn?"、右上＝等角図（参考）":""}。` + (detailDims ? "茶色の寸法は板の区切りごとの寸法（板厚・棚の高さなど）です。" : "板を選ぶと、その板の寸法が茶色で入ります。") + (nails.length&&showNails ? `くぎの長さは板の厚さの約2.5倍（${nailNote(nails)}）。` : "")
     : "";
 }
+$("chkDetail").checked=detailDims;
 $("chkDetail").addEventListener("change", ()=>{ detailDims=$("chkDetail").checked; drawViews(); });
 $("viewSel").addEventListener("change", ()=>{
   state.sel = $("viewSel").value ? +$("viewSel").value : null;
@@ -1886,9 +1936,9 @@ function computeCutting(){
 }
 
 // 材料ごとの木取り図を描く。list＝描く材料、footer＝木目の説明を入れるか
-function drawCutRows(cv, cw, dpr, list, footer){
+function drawCutRows(cv, cw, dpr, list, footer, maxPx){
   const maxLen = Math.max(100, ...state.stock.map(s=>s.len));
-  const px = Math.min((cw-30)/maxLen, 1.2);
+  const px = Math.min((cw-30)/maxLen, maxPx||1.2);
   let y=10;
   const rows=[];
   for(const inst of list){ rows.push({inst,y}); y += 26 + inst.w*px + 18; }
@@ -1957,7 +2007,7 @@ function buildPrintCut(){
   const used=res.insts.filter(i=>i.parts.length);
   used.forEach((inst,i)=>{
     const c=document.createElement("canvas"); c.className="cutrow";
-    drawCutRows(c, 680, 3, [inst], i===used.length-1);
+    drawCutRows(c, 680, 3, [inst], i===used.length-1, 0.85);
     wrap.appendChild(c);
   });
   const unused=res.insts.length-used.length;
@@ -2253,9 +2303,11 @@ $("fileJson").addEventListener("change", e=>{
   rd.onload=()=>{
     let d;
     try{ d=JSON.parse(rd.result); }catch(err){ d=null; }
-    if(!d || !Array.isArray(d.boards)){ alert("読み込めませんでした。木工設計スタジオで保存したファイル（.json）を選んでください。"); return; }
+    const fail=m=>{ $("loadErr").textContent="⚠ "+m; $("loadErr").hidden=false; };
+    $("loadErr").hidden=true;
+    if(!d || !Array.isArray(d.boards)){ fail(`「${f.name}」は読み込めませんでした。木工設計スタジオで保存したファイル（.json）を選んでください。`); return; }
     const {boards,bad}=sanitizeBoards(d.boards);
-    if(!boards.length){ alert("このファイルには使える板がありませんでした。木工設計スタジオで保存したファイル（.json）か確かめてください。"); return; }
+    if(!boards.length){ fail(`「${f.name}」には使える板がありませんでした。木工設計スタジオで保存したファイル（.json）か確かめてください。`); return; }
     if(state.boards.length && !confirm("今の設計を、読み込んだファイルの設計に置きかえます。よいですか？（「元に戻す」で戻せます）")) return;
     pushUndo();
     state.boards=boards;
@@ -2286,10 +2338,12 @@ function refreshWho(){
   const st=state.student;
   const who=[st.nen&&st.kumi ? `${st.nen}年${st.kumi}組${st.ban?st.ban+"番":""}` : "", st.name].filter(Boolean).join(" ");
   $("whoTag").textContent = who ? `${$("workName").value}／${who}` : "";
+  $("whoSide").classList.toggle("has", !!who);
+  $("whoSide").innerHTML = who ? `いまの作品：<b>${esc($("workName").value)}</b>（${esc(who)}）<br><span class="unit">ちがう人は 4 印刷・保存 の「新しい作品をはじめる」へ</span>` : "";
 }
 $("btnNewWork").addEventListener("click", ()=>{
-  if(!confirm("今の作品と名前を消して、新しい作品をはじめます。よいですか？\n（必要なら先に「ファイルに保存」しておこう）")) return;
-  pushUndo();
+  if(!confirm("今の作品と名前を消して、新しい作品をはじめます。よいですか？\n（元には戻せません。必要なら先に「ファイルに保存」しておこう）")) return;
+  undoStack.length=0; redoStack.length=0; editSession=false;
   state.boards=[]; state.sel=null;
   state.stock=[{t:15,w:150,len:600,count:2},{t:15,w:30,len:600,count:2}]; state.kerf=3;
   state.student={nen:"",kumi:"",ban:"",name:""}; state.material="スギ";
