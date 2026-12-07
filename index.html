@@ -224,6 +224,15 @@ table.tbl td.r{text-align:right;}
 .empty span{color:var(--sub); font-size:var(--fs-sm);}
 #emptyStage{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow-up); width:min(420px, calc(100% - 32px));}
 #edRCrow .joined{margin-left:var(--s1); font-size:var(--fs-xs); color:var(--warn);}
+.fit-add{display:grid; grid-template-columns:1fr 88px; gap:var(--s2); align-items:end; margin:var(--s2) 0;}
+#fitAdd{margin-top:var(--s1);}
+.fit-it{border:1px solid var(--line2); border-left:6px solid var(--fitc,#3b82c4); border-radius:var(--r-sm); background:var(--card); padding:var(--s2) var(--s3); margin-top:var(--s2);}
+.fit-it .fit-h{display:flex; justify-content:space-between; gap:var(--s2); align-items:baseline; font-weight:700;}
+.fit-it .fit-h small{font-weight:normal; color:var(--sub); font-size:var(--fs-xs);}
+.fit-it .fit-st{margin:var(--s1) 0; font-size:var(--fs-sm); line-height:var(--lh);}
+.fit-it .fit-st.ok b{color:var(--ok);} .fit-it .fit-st.ng b{color:var(--ng);}
+.fit-it .fit-btns{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--s1); margin-top:var(--s1);}
+.fit-it .fit-btns .btn{padding:0 var(--s1); font-size:var(--fs-sm);}
 .km-chosen{display:flex; flex-wrap:wrap; align-items:center; gap:var(--s2); justify-content:space-between; background:var(--ok-bg); border:1px solid var(--ok); color:var(--ink); border-radius:var(--r-sm); padding:var(--s2) var(--s3); font-size:var(--fs-sm);}
 @media (min-width: 761px) and (max-width: 1000px){
   .brand h1{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;}
@@ -389,6 +398,22 @@ table.tbl td.r{text-align:right;}
       <div class="szrow"><label for="szR1">高さ</label><input type="range" id="szR1" step="1"><input type="number" id="szN1" step="0.5" inputmode="decimal" aria-label="高さ(mm)"><button class="btn" id="szM1">最大</button><span class="unit szinfo" id="szI1"></span></div>
       <div class="szrow"><label for="szR2">奥行き</label><input type="range" id="szR2" step="1"><input type="number" id="szN2" step="0.5" inputmode="decimal" aria-label="奥行き(mm)"><button class="btn" id="szM2">最大</button><span class="unit szinfo" id="szI2"></span></div>
     </div>
+
+    <details class="deco" id="fitBox"><summary>物を入れて大きさを確かめる（CD・スマホ・Switch など）</summary>
+      <p class="hint">しまいたい物を実物の大きさで入れてみます。板にぶつかるか、すき間が何mmあるかがわかります（3Dの画面だけに出ます。図面や木取りには入りません）。</p>
+      <div class="fit-add">
+        <div class="field"><label for="fitK">入れる物</label><select id="fitK"></select></div>
+        <div class="field cnt"><label for="fitC">数</label><input type="number" id="fitC" min="1" max="99" value="1" inputmode="numeric"></div>
+      </div>
+      <div class="fields" id="fitCustom" hidden>
+        <div class="field"><label for="fitW">よこ(mm)</label><input type="number" id="fitW" min="1" max="1000" value="100" inputmode="decimal"></div>
+        <div class="field"><label for="fitL">たて(mm)</label><input type="number" id="fitL" min="1" max="1000" value="150" inputmode="decimal"></div>
+        <div class="field"><label for="fitT">厚さ(mm)</label><input type="number" id="fitT" min="1" max="1000" value="20" inputmode="decimal"></div>
+      </div>
+      <button class="btn wide" id="fitAdd">入れてみる</button>
+      <p class="hint" id="fitNote">寸法は目安です。本物を定規で測ると確かです。</p>
+      <div id="fitList"></div>
+    </details>
 
     <h2><span class="stepno" aria-hidden="true">3</span>板を選んで直す</h2>
     <ul id="boardList"></ul>
@@ -1290,6 +1315,235 @@ $("kmHandle").addEventListener("change", ()=>{ state.km.handle=$("kmHandle").che
 $("kmBack").addEventListener("change", ()=>{ state.km.back=$("kmBack").checked; kmClear(); saveLS(); });
 $("kmGo").addEventListener("click", ()=>{ kmRender(); const c=$("kmResult").querySelector(".km-card"); if(c) c.scrollIntoView({behavior:"smooth",block:"nearest"}); });
 
+/* ================= 物を入れて大きさを確かめる ================= */
+// 寸法は目安（よこ＝置いたときの横、たて＝縦、厚さ）。Switch は任天堂の公表値
+const FIT_EXTRA = {
+  sw:     {n:"Nintendo Switch 本体（Joy-Conつき）", w:239, l:102, t:13.9},
+  swoled: {n:"Nintendo Switch（有機ELモデル）",   w:242, l:102, t:13.9},
+  swlite: {n:"Nintendo Switch Lite",            w:208, l:91.1, t:13.9},
+  phone2: {n:"スマートフォン（小さめ）",           w:72,  l:147, t:8},
+};
+const FIT_COLORS = ["#3b82c4","#2f9e6e","#8a5cc2","#c27a1e","#2a9bb0","#b0477a"];
+let fitItems = [];
+let fitSeq = 1;
+function fitCatalog(){
+  const out=[];
+  for(const [k,d] of Object.entries(KM_ITEMS)) if(k!=="custom") out.push([k,d]);
+  for(const [k,d] of Object.entries(FIT_EXTRA)) out.push([k,d]);
+  out.push(["custom",{n:"自分で測った物", w:100, l:150, t:20}]);
+  return out;
+}
+function fitDef(k){ return FIT_EXTRA[k] || KM_ITEMS[k] || null; }
+// 向き：板の [幅, 高さ, 奥行き] に、物の よこ・たて・厚さ のどれを当てるか
+const FIT_ORI = [
+  {d:["t","l","w"], n:"立てて並べる（背を前に）"},
+  {d:["w","l","t"], n:"前を向けて立てる"},
+  {d:["w","t","l"], n:"平らに置く"},
+  {d:["l","t","w"], n:"平らに置く（90°回す）"},
+  {d:["l","w","t"], n:"横長に立てる"},
+  {d:["t","w","l"], n:"立てて並べる（90°回す）"},
+];
+function fitSize(it){ const o=FIT_ORI[it.ori]; return o.d.map(k=>it[k]); }
+// 1こずつの箱（板と同じ形のデータ。_fit が色）
+function fitUnitBoxes(it){
+  const [sx,sy,sz]=fitSize(it), out=[];
+  for(let i=0;i<it.c;i++){
+    const dx = it.stack ? 0 : sx*i, dy = it.stack ? sy*i : 0;
+    out.push({id:`fit${it.id}_${i}`, name:it.n, x:it.x+dx, y:it.y+dy, z:it.z, sx, sy, sz, r:0, rc:[0,0,0,0], _fit:it.color, _ng:!!it.ng});
+  }
+  return out;
+}
+function fitBoxes(){ return state.boards.length ? fitItems.flatMap(fitUnitBoxes) : []; }
+function fitGroup(it, c){
+  const [sx,sy,sz]=fitSize(it), n=c==null?it.c:c;
+  return {mn:[it.x,it.y,it.z], mx:[it.x+(it.stack?sx:sx*n), it.y+(it.stack?sy*n:sy), it.z+sz]};
+}
+const boxOf=b=>({mn:[b.x,b.y,b.z], mx:[b.x+b.sx,b.y+b.sy,b.z+b.sz]});
+function boxHit(A,B,eps=0.3){ for(let k=0;k<3;k++) if(Math.min(A.mx[k],B.mx[k])-Math.max(A.mn[k],B.mn[k])<=eps) return false; return true; }
+function fitHits(G, skipId){
+  const hits=state.boards.filter(b=>boxHit(G,boxOf(b))).map(b=>b.name);
+  for(const o of fitItems){ if(o.id===skipId || o.pending || (o.auto && o.nofit===0)) continue; if(boxHit(G,fitGroup(o))) hits.push(o.n); }
+  return hits;
+}
+// すき間：まわりの板までの距離（重なっている向きだけで見る）
+function fitGaps(G, skipId){
+  const g={};
+  const ov=(A,B,k)=>Math.min(A.mx[k],B.mx[k])-Math.max(A.mn[k],B.mn[k])>0.3;
+  const obs=state.boards.map(boxOf).concat(fitItems.filter(o=>o.id!==skipId && !o.pending && !(o.auto && o.nofit===0)).map(o=>fitGroup(o)));
+  for(const B of obs){
+    for(let a=0;a<3;a++){
+      const o=[0,1,2].filter(k=>k!==a);
+      if(!ov(G,B,o[0]) || !ov(G,B,o[1])) continue;
+      if(B.mx[a]<=G.mn[a]+0.3){ const d=G.mn[a]-B.mx[a]; const key=a+"-"; if(g[key]==null||d<g[key]) g[key]=d; }
+      if(B.mn[a]>=G.mx[a]-0.3){ const d=B.mn[a]-G.mx[a]; const key=a+"+"; if(g[key]==null||d<g[key]) g[key]=d; }
+    }
+  }
+  return g;
+}
+// 板の上面（置ける高さ）
+function fitLevels(){
+  const ys=new Set([0]);
+  for(const b of state.boards) if(b.sy<=Math.min(b.sx,b.sz)+0.01) ys.add(round1(b.y+b.sy));
+  return [...ys].sort((a,b)=>a-b);
+}
+// 空いている所をさがす（下の段から、左・おくから）。入らなければ、いちばん多く入る所
+function fitAutoPlace(it){
+  if(!state.boards.length) return;
+  const {min,max}=bbox(), [sx,sy,sz]=fitSize(it);
+  const xs=new Set([min[0]]), zs=new Set([min[2]]);
+  for(const b of state.boards){ xs.add(b.x+b.sx); zs.add(b.z+b.sz); }
+  for(const o of fitItems){ if(o===it || o.pending || (o.auto && o.nofit===0)) continue; const G=fitGroup(o); xs.add(G.mx[0]); zs.add(G.mx[2]); }   // 入れた物のとなり
+  const X=[...xs].sort((a,b)=>a-b), Z=[...zs].sort((a,b)=>a-b);
+  const supported=(G)=>G.mn[1]<0.5 || state.boards.some(b=>Math.abs(b.y+b.sy-G.mn[1])<0.6 && Math.min(G.mx[0],b.x+b.sx)-Math.max(G.mn[0],b.x)>0.3 && Math.min(G.mx[2],b.z+b.sz)-Math.max(G.mn[2],b.z)>0.3);
+  const inside=(G)=>G.mn[0]>=min[0]-0.3 && G.mx[0]<=max[0]+0.3 && G.mn[2]>=min[2]-0.3 && G.mx[2]<=max[2]+0.3;
+  let best=null;
+  for(const y of fitLevels()) for(const z of Z) for(const x of X){
+    const t={...it, x, y, z};
+    // ここに何こ入るか
+    let n=0; for(let c=1;c<=it.c;c++){ const G=fitGroup(t,c); if(!inside(G) || fitHits(G,it.id).length || !supported(fitGroup(t,1))) break; n=c; }
+    if(n===it.c){ it.x=x; it.y=y; it.z=z; it.nofit=false; return; }
+    if(n>0 && (!best || n>best.n)) best={n,x,y,z};
+  }
+  it.nofit = best ? best.n : 0;
+  if(best){ it.x=best.x; it.y=best.y; it.z=best.z; }
+  else { const k=fitItems.filter(o=>o!==it && o.auto && o.nofit===0 && !o.pending).length; it.x=min[0]; it.y=max[1]+30+k*40; it.z=min[2]; }   // どこにも入らない：上にうかせて見せる
+}
+// 今の向きで入らなければ、ほかの向きも試す（入る向きがあればそれにする）。向きを変えたら true
+function fitPlaceAnyOri(it){
+  fitAutoPlace(it);
+  if(it.nofit===false) return false;
+  const ori0=it.ori, keep={ori:it.ori, x:it.x, y:it.y, z:it.z, nofit:it.nofit};
+  let best=null;
+  for(let k=1;k<FIT_ORI.length;k++){
+    it.ori=(ori0+k)%FIT_ORI.length; fitAutoPlace(it);
+    if(it.nofit===false){ return true; }
+    if(it.nofit>0 && (!best || it.nofit>best.nofit) && it.nofit>(keep.nofit||0)) best={ori:it.ori, x:it.x, y:it.y, z:it.z, nofit:it.nofit};
+  }
+  Object.assign(it, best||keep);
+  return !!best;
+}
+function fitStatus(it){
+  if(!state.boards.length) return {ok:false, txt:"板がありません。先に設計しよう"};
+  const G=fitGroup(it), hits=fitHits(G,it.id), {min,max}=bbox();
+  const [sx,sy,sz]=fitSize(it);
+  if(it.auto && it.nofit===0) return {ok:false, txt:`<b>✕ この家具には入る所がありません</b>　「向きを変える」か、「2 大きさを変える」で家具を大きくしよう`};
+  if(hits.length){
+    // 何こまでなら入るか（いまの場所で）
+    let n=0; for(let c=1;c<=it.c;c++){ if(fitHits(fitGroup(it,c),it.id).length) break; n=c; }
+    return {ok:false, txt:`<b>✕ ${esc([...new Set(hits)].slice(0,3).join("・"))}にぶつかります</b>`+(n>0&&n<it.c?`（この場所には ${n}こ まで）`:"")};
+  }
+  const g=fitGaps(G,it.id), mm=v=>`${fmt(Math.round(v*2)/2)}mm`, parts=[];
+  const out=[];
+  if(G.mn[0]<min[0]-0.3 || G.mx[0]>max[0]+0.3) out.push("左右");
+  if(G.mn[2]<min[2]-0.3) out.push("うしろ");
+  if(G.mx[2]>max[2]+0.3) parts.push(`前に ${mm(G.mx[2]-max[2])} はみ出す`);
+  if(g["0-"]!=null || g["0+"]!=null){
+    const L=g["0-"], R=g["0+"];
+    parts.push(`左右のすき間 ${L!=null&&R!=null?mm(L+R)+`（左${mm(L)}・右${mm(R)}）`:L!=null?`左${mm(L)}`:`右${mm(R)}`}`);
+    const more = it.stack ? 0 : Math.floor(((L||0)+(R||0))/sx+1e-6);
+    if(R!=null && more>0) parts.push(`あと ${more}こ 横に入ります`);
+  }
+  parts.push(g["1+"]!=null ? `上のすき間 ${mm(g["1+"])}` : "上はあいています");
+  if(g["2-"]!=null) parts.push(`うしろのすき間 ${mm(g["2-"])}`);
+  if(G.mx[2]<=max[2]+0.3) parts.push(`前まで ${mm(max[2]-G.mx[2])}`);
+  const lv=fitLevels(), top=Math.max(...state.boards.map(b=>b.y+b.sy));
+  if(out.length || G.mn[1]>top+0.5) return {ok:false, txt:`<b>✕ 家具の外${out.length?`（${out.join("・")}）`:""}に出ています</b>　「空き場所へ」を押そう`};
+  const where = Math.abs(G.mn[1]-top)<0.6 ? "いちばん上（天板の上）にのせています。" : "";
+  const few = it.auto && it.nofit>0 ? `${it.c}こ全部は入りません。この場所に ${it.nofit}こ まで。` : "";
+  if(few) return {ok:false, txt:`<b>✕ ${few}</b>`+where};
+  return {ok:true, txt:`<b>✓ 入ります</b>　${where}`+parts.join("／")};
+}
+function refreshFit(){
+  if(!$("fitList")) return;
+  const list=$("fitList");
+  if(!fitItems.length){ list.innerHTML=""; return; }
+  list.innerHTML = fitItems.map(it=>{
+    const st=fitStatus(it); it.ng=!st.ok;
+    const [sx,sy,sz]=fitSize(it);
+    return `<div class="fit-it" style="--fitc:${it.color}" data-f="${it.id}">
+      <div class="fit-h"><span>${esc(it.n)} ×${it.c}</span><small class="num">${fmt(sx)}×${fmt(sy)}×${fmt(sz)}mm</small></div>
+      <div class="hint">${esc(FIT_ORI[it.ori].n)}${it.c>1?(it.stack?"・上に重ねる":"・横に並べる"):""}</div>
+      <div class="fit-st ${st.ok?"ok":"ng"}" role="status">${st.txt}</div>
+      <div class="fit-btns">
+        <button class="btn" data-fa="ori">向きを変える</button>
+        <button class="btn" data-fa="stack" ${it.c>1?"":"disabled"}>${it.stack?"横に並べる":"上に重ねる"}</button>
+        <button class="btn" data-fa="auto">空き場所へ</button>
+        <button class="btn" data-fa="x-" aria-label="左へ5mm">← 左</button>
+        <button class="btn" data-fa="x+" aria-label="右へ5mm">右 →</button>
+        <button class="btn" data-fa="up" aria-label="上の段へ">上の段へ</button>
+        <button class="btn" data-fa="z-" aria-label="おくへ5mm">↑ おく</button>
+        <button class="btn" data-fa="z+" aria-label="手前へ5mm">↓ 手前</button>
+        <button class="btn" data-fa="down" aria-label="下の段へ">下の段へ</button>
+      </div>
+      <div class="row" style="margin-top:var(--s1)"><button class="btn danger" data-fa="del">この物を消す</button></div>
+    </div>`;
+  }).join("") + (fitItems.length>1?`<div class="row" style="margin-top:var(--s2)"><button class="btn" id="fitClear">物を全部消す</button></div>`:"");
+  draw3D();
+}
+function fitSave(){ try{ localStorage.setItem("mokkou-fit-v1", JSON.stringify(fitItems)); }catch(e){} }
+function fitLoad(){
+  try{
+    const d=JSON.parse(localStorage.getItem("mokkou-fit-v1")||"[]");
+    if(!Array.isArray(d)) return;
+    const num=(v,lo,hi,df)=>{ v=+v; return isFinite(v)?Math.min(hi,Math.max(lo,v)):df; };
+    fitItems=d.slice(0,12).map((o,i)=>({id:i+1, k:String(o.k||"custom").slice(0,20), n:String(o.n||"物").slice(0,40),
+      w:num(o.w,1,1000,100), l:num(o.l,1,1000,150), t:num(o.t,1,1000,20), c:Math.round(num(o.c,1,99,1)), ori:Math.round(num(o.ori,0,5,0)),
+      stack:!!o.stack, x:num(o.x,-5000,5000,0), y:num(o.y,-5000,5000,0), z:num(o.z,-5000,5000,0), auto:!!o.auto, color:FIT_COLORS[i%FIT_COLORS.length]}));
+    fitSeq=fitItems.length+1;
+  }catch(e){ fitItems=[]; }
+}
+$("fitK").innerHTML = fitCatalog().map(([k,d])=>`<option value="${k}">${esc(d.n)}（${fmt(d.w)}×${fmt(d.l)}×${fmt(d.t)}）</option>`).join("");
+$("fitK").value="cd";
+$("fitK").addEventListener("change", ()=>{ $("fitCustom").hidden = $("fitK").value!=="custom"; });
+$("fitAdd").addEventListener("click", ()=>{
+  if(!state.boards.length){ toast("先に板を作ろう（困りごとから設計案をつくるか、形を選ぶ）"); return; }
+  if(fitItems.length>=12){ toast("入れられる物は12種類までです"); return; }
+  const k=$("fitK").value; let d=fitDef(k);
+  if(k==="custom"){
+    const w=parseFloat($("fitW").value), l=parseFloat($("fitL").value), t=parseFloat($("fitT").value);
+    if(![w,l,t].every(v=>isFinite(v)&&v>0&&v<=1000)){ toast("よこ・たて・厚さを 1〜1000mm で入れよう"); return; }
+    d={n:"自分で測った物", w, l, t};
+  }
+  let c=Math.round(parseFloat($("fitC").value)); if(!(c>=1)) c=1; if(c>99) c=99; $("fitC").value=c;
+  const tate = KM_ITEMS[k] && KM_ITEMS[k].g==="tate";
+  const it={id:fitSeq++, k, n:d.n, w:d.w, l:d.l, t:d.t, c, ori: tate ? 0 : 2, stack:false, x:0, y:0, z:0, auto:true, color:FIT_COLORS[(fitSeq-2)%FIT_COLORS.length]};
+  const turned=fitPlaceAnyOri(it); fitItems.push(it); fitSave(); refreshFit();
+  const st=fitStatus(it);
+  toast((st.ok ? `${it.n}を入れました。下に「すき間」が出ます` : `${it.n}を入れました。入らない物は赤くなります`)+(turned?`（向きを「${FIT_ORI[it.ori].n}」にしました）`:""));
+});
+$("fitList").addEventListener("click", e=>{
+  if(e.target.id==="fitClear"){ fitItems=[]; fitSave(); refreshFit(); toast("入れた物を全部消しました"); return; }
+  const btn=e.target.closest("button[data-fa]"); if(!btn) return;
+  const it=fitItems.find(o=>o.id===+btn.closest("[data-f]").dataset.f); if(!it) return;
+  const a=btn.dataset.fa, lv=fitLevels();
+  if(a==="del"){ fitItems=fitItems.filter(o=>o!==it); }
+  else if(a==="ori"){ it.ori=(it.ori+1)%FIT_ORI.length; fitAutoPlace(it); }
+  else if(a==="stack"){ it.stack=!it.stack; fitAutoPlace(it); }
+  else if(a==="auto"){ if(fitPlaceAnyOri(it)) toast(`向きを「${FIT_ORI[it.ori].n}」にすると入ります`); }
+  else if(a==="x-"||a==="x+"){ it.x+= a==="x-"?-5:5; it.auto=false; }
+  else if(a==="z-"||a==="z+"){ it.z+= a==="z-"?-5:5; it.auto=false; }
+  else if(a==="up"){ const n=lv.find(y=>y>it.y+0.5); if(n==null){ toast("これより上の段はありません"); return; } it.y=n; it.auto=false; }
+  else if(a==="down"){ const n=[...lv].reverse().find(y=>y<it.y-0.5); if(n==null){ toast("これより下の段はありません"); return; } it.y=n; it.auto=false; }
+  if(a==="ori"||a==="stack"||a==="auto") it.auto=true;
+  fitSave(); refreshFit();
+  const box=$("fitList").querySelector(`[data-f="${it.id}"] [data-fa="${a}"]`); if(box) box.focus();
+});
+// 自動で置いた物を、入れた順に置き直す（置き直す前の場所は、ほかの物のじゃまにしない）
+function refitAll(){
+  const auto=fitItems.filter(it=>it.auto);
+  auto.forEach(it=>{ it.pending=true; });
+  for(const it of auto){ fitAutoPlace(it); it.pending=false; }
+}
+// 板が変わったら、自動で置いた物は置き直す
+let fitLastSig="";
+const _refreshFit=refreshFit;
+refreshFit = function(){
+  const sig=state.boards.map(b=>[b.x,b.y,b.z,b.sx,b.sy,b.sz].join(",")).join(";");
+  if(sig!==fitLastSig){ fitLastSig=sig; refitAll(); }
+  _refreshFit();
+};
+fitLoad();
+
 /* ================= 大きさを変える（のばす・ちぢめる） ================= */
 // 軸 a の全体の大きさを newE にする。板の厚さは変えない。
 // その軸が厚さの板（側板・仕切りなど）は、あいだを同じ割合で広げて動かす。
@@ -2043,7 +2297,8 @@ function draw3D(){
   // 面を集めて奥から描く
   const offs = explodeOffsets();
   const faces = [];
-  for(const b of state.boards){
+  const drawB = explode>0.005 ? state.boards : state.boards.concat(fitBoxes());
+  for(const b of drawB){
     const o = offs.get(b.id)||[0,0,0];
     for(const poly of boardPolys(b,o)){
       const fc=[0,0,0];
@@ -2076,14 +2331,24 @@ function draw3D(){
     }
   }
   // 板ごとの順（分ける面で決める）→ 板の中は遠い面から
-  const items=state.boards.map(b=>{ const o=offs.get(b.id)||[0,0,0]; const mn=[b.x+o[0],b.y+o[1],b.z+o[2]], mx=[mn[0]+b.sx,mn[1]+b.sy,mn[2]+b.sz];
+  const items=drawB.map(b=>{ const o=offs.get(b.id)||[0,0,0]; const mn=[b.x+o[0],b.y+o[1],b.z+o[2]], mx=[mn[0]+b.sx,mn[1]+b.sy,mn[2]+b.sz];
     return {mn, mx, key:Math.hypot((mn[0]+mx[0])/2-eye[0],(mn[1]+mx[1])/2-eye[1],(mn[2]+mx[2])/2-eye[2])}; });
   const bbs=new Map();
   for(const fa of faces){ const r=bbs.get(fa.b.id)||[1e18,1e18,-1e18,-1e18]; for(const q of fa.pts){ r[0]=Math.min(r[0],q[0]); r[1]=Math.min(r[1],q[1]); r[2]=Math.max(r[2],q[0]); r[3]=Math.max(r[3],q[1]); } bbs.set(fa.b.id,r); }
-  state.boards.forEach((b,i)=>{ items[i].bb = bbs.get(b.id)||null; });
-  const rank=new Map(); paintOrder(items,(a,plane)=>eye[a]>plane).forEach((idx,k)=>rank.set(state.boards[idx].id,k));
+  drawB.forEach((b,i)=>{ items[i].bb = bbs.get(b.id)||null; });
+  const rank=new Map(); paintOrder(items,(a,plane)=>eye[a]>plane).forEach((idx,k)=>rank.set(drawB[idx].id,k));
   faces.sort((a,b)=> (rank.get(a.b.id)-rank.get(b.b.id)) || (b.depth-a.depth));
   for(const fa of faces){
+    if(fa.b._fit){   // 確かめ用の物（半透明）
+      const lam = Math.max(dot3(fa.n,LIGHT),0);
+      ctx.globalAlpha = fa.b._ng ? 0.62 : 0.5;
+      ctx.fillStyle = shade(fa.b._ng ? "#d9534f" : fa.b._fit, 0.75+0.35*lam);
+      ctx.beginPath(); ctx.moveTo(fa.pts[0][0], fa.pts[0][1]);
+      for(let i=1;i<fa.pts.length;i++) ctx.lineTo(fa.pts[i][0], fa.pts[i][1]);
+      ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1; ctx.strokeStyle = fa.b._ng ? "#a12622" : "rgba(20,50,90,.85)"; ctx.lineWidth = 1.2; ctx.stroke();
+      continue;
+    }
     const sel = fa.b.id===state.sel;
     const lam = Math.max(dot3(fa.n,LIGHT),0);
     const base = sel ? "#f0a24e" : boardColor(fa.b);
@@ -3277,6 +3542,7 @@ function updateAll(keepFocus){
   if(activeTab==="export") refreshStlInfo();
   refreshSizeUI();
   refreshEmpty();
+  refreshFit();
   saveLS();
 }
 
