@@ -705,7 +705,7 @@ function syncIdSeq(){ idSeq = Math.max(0,...state.boards.map(b=>b.id)) + 1; }
 /* ================= 元に戻す・やり直す ================= */
 const undoStack = [], redoStack = [];
 let editSession = false;
-function snapState(){ return JSON.stringify({b:state.boards, s:state.stock, k:state.kerf}); }
+function snapState(){ return JSON.stringify({b:state.boards, s:state.stock, k:state.kerf, f:(typeof fitItems!=="undefined"?fitItems.map(fitPlain):[])}); }
 function pushUndo(){
   undoStack.push(snapState());
   if(undoStack.length > 60) undoStack.shift();
@@ -714,6 +714,7 @@ function pushUndo(){
 function restoreSnap(str){
   const d=JSON.parse(str);
   state.boards=d.b; state.stock=d.s; state.kerf=d.k;
+  if(Array.isArray(d.f)){ fitItems=fitSanitize(d.f); fitSeq=fitItems.length+1; fitLastSig=JSON.stringify(null); fitSave(); }
   $("kerf").value=state.kerf;
   syncIdSeq();
   if(state.sel && !state.boards.some(b=>b.id===state.sel)) state.sel = null;
@@ -1362,11 +1363,14 @@ function fitObstacles(skipId){
   for(const o of fitItems){ if(o.id===skipId || o.pending) continue; for(const u of fitUnits(o,true)) obs.push(u); }
   return obs;
 }
+// 前に出してよい長さ（本立ての教科書のように、少し前に出るのは使える）：奥行きの3割、60mmまで
+const fitOver=sz=>Math.min(sz*0.3, 60);
 function fitTopY(){ return Math.max(...state.boards.map(b=>b.y+b.sy)); }
 // 板の上面（置ける高さ）
 function fitLevels(){
-  const ys=new Set([0]);
+  const ys=new Set();
   for(const b of state.boards) if(b.sy<=Math.min(b.sx,b.sz)+0.01) ys.add(round1(b.y+b.sy));
+  if(!ys.size) ys.add(0);   // 底板がないときだけ床に置く
   return [...ys].sort((a,b)=>a-b);
 }
 // 1こずつ、空いている所に順に置く（下の段・おく・左から。重ねるときは上へ）
@@ -1378,7 +1382,7 @@ function fitGreedy(it){
     const all=obs.concat(placed);
     const Y=new Set(levels); if(it.stack) for(const q of placed) Y.add(q.mx[1]);
     const Z=new Set([min[2]]); for(const o of all) Z.add(o.mx[2]);
-    const Ys=[...Y].sort((a,b)=>a-b), Zs=[...Z].filter(z=>z+sz<=max[2]+0.3).sort((a,b)=>a-b);
+    const Ys=[...Y].sort((a,b)=>a-b), Zs=[...Z].filter(z=>z+sz<=max[2]+fitOver(sz)+0.3).sort((a,b)=>a-b);
     let spot=null;
     const tryRow=(y,z)=>{
       const row=all.filter(o=>Math.min(o.mx[1],y+sy)-Math.max(o.mn[1],y)>0.3 && Math.min(o.mx[2],z+sz)-Math.max(o.mn[2],z)>0.3);
@@ -1389,7 +1393,8 @@ function fitGreedy(it){
         const G={mn:[x,y,z], mx:[x+sx,y+sy,z+sz]};
         if(row.some(o=>boxHit(G,o))) continue;
         // 下にささえ（板の上面か、重ねる物の上面）があるか
-        const sup = all.some(o=>Math.abs(o.mx[1]-y)<0.6 && (o.board ? o.board.sy<=Math.min(o.board.sx,o.board.sz)+0.01 : (it.stack && placed.includes(o))) && Math.min(G.mx[0],o.mx[0])-Math.max(G.mn[0],o.mn[0])>0.3 && Math.min(G.mx[2],o.mx[2])-Math.max(G.mn[2],o.mn[2])>0.3);
+        const sup = all.some(o=>Math.abs(o.mx[1]-y)<0.6 && (o.board ? o.board.sy<=Math.min(o.board.sx,o.board.sz)+0.01 : (it.stack && placed.includes(o))) && Math.min(G.mx[0],o.mx[0])-Math.max(G.mn[0],o.mn[0])>0.3
+          && G.mn[2]>=o.mn[2]-0.3 && Math.min(G.mx[2],o.mx[2])-Math.max(G.mn[2],o.mn[2]) >= sz*0.6-0.3);   // うしろへ出ず、奥行きの6割以上がのっている
         if(!sup) continue;
         return G;
       }
@@ -1431,15 +1436,15 @@ function fitUnitStates(it){
   const {min,max}=bbox(), topY=fitTopY(), obs=fitObstacles(it.id), us=fitUnits(it);
   return us.map((u,i)=>{
     if(obs.some(o=>boxHit(u,o)) || us.some((v,k)=>k!==i && boxHit(u,v))) return "hit";
-    if(u.mn[0]<min[0]-0.3 || u.mx[0]>max[0]+0.3 || u.mn[2]<min[2]-0.3 || u.mx[2]>max[2]+0.3) return "out";
+    if(u.mn[0]<min[0]-0.3 || u.mx[0]>max[0]+0.3 || u.mn[2]<min[2]-0.3 || u.mx[2]>max[2]+fitOver(u.mx[2]-u.mn[2])+0.3) return "out";
     return u.mn[1]>=topY-0.5 ? "top" : "in";
   });
 }
 // すき間：まわりの板・物までの距離（向かい合っている物だけで見る）
-function fitGaps(G, skipId){
+function fitGaps(G, skipId, boardsOnly){
   const g={};
   const ov=(A,B,k)=>Math.min(A.mx[k],B.mx[k])-Math.max(A.mn[k],B.mn[k])>0.3;
-  for(const B of fitObstacles(skipId)){
+  for(const B of (boardsOnly ? state.boards.map(boxOf) : fitObstacles(skipId))){
     for(let a=0;a<3;a++){
       const o=[0,1,2].filter(k=>k!==a);
       if(!ov(G,B,o[0]) || !ov(G,B,o[1])) continue;
@@ -1456,7 +1461,7 @@ function fitStatus(it){
   const mm=v=>`${fmt(Math.round(v*2)/2)}mm`;
   if(badN>0){
     if(it.auto) return {cls:"ng", txt: inN+topN===0 ? `<b>✕ この家具には入る所がありません</b>　「向きを変える」か、「2 大きさを変える」で家具を大きくしよう`
-      : `<b>✕ ${it.c}こ全部は入りません</b>　家具の中に ${inN}こ${topN?`、天板の上に ${topN}こ`:""} まで。数をへらすか、家具を大きくしよう`};
+      : `<b>✕ ${it.c}こ全部は入りません</b>　家具の中に ${inN}こ${topN?`、天板の上に ${topN}こ`:""} まで。数をへらすか、家具を大きくしよう（のこりを向きを変えて別に足すと、入ることもあります）`};
     const hitNames=new Set(); const obs=fitObstacles(it.id);
     us.forEach((u,i)=>{ if(st[i]==="hit") for(const o of obs) if(boxHit(u,o)) hitNames.add(o.n); });
     if(st.includes("hit")) return {cls:"ng", txt:`<b>✕ ${esc([...hitNames].slice(0,3).join("・")||"ほかの物")}にぶつかります</b>　「空き場所へ」で置き直せます`};
@@ -1466,11 +1471,20 @@ function fitStatus(it){
   const where = hasTop ? "天板の上にのせています" : "家具の高さより上に積んでいます";
   if(topN>0) return {cls:"warn", txt: inN===0 ? `<b>△ 中には入りません</b>　${where}（${it.c}こ）` : `<b>△ 中に入るのは ${inN}こ</b>　のこり ${topN}こは${where}`};
   // 全部中に入る：1列なら、すき間とあと何こ
-  const rows=new Set(us.map(u=>u.mn[1]+","+u.mn[2]));
-  if(rows.size>1){
+  const rowKeys=[...new Set(us.map(u=>u.mn[1]+","+u.mn[2]))];
+  // 列ごとの外がわ（すき間の確かめ用）
+  const rowBox=k=>{ const r=us.filter(u=>u.mn[1]+","+u.mn[2]===k); return {mn:[Math.min(...r.map(u=>u.mn[0])), r[0].mn[1], r[0].mn[2]], mx:[Math.max(...r.map(u=>u.mx[0])), Math.max(...r.map(u=>u.mx[1])), r[0].mx[2]]}; };
+  const tightRow=k=>{ const gb=fitGaps(rowBox(k), it.id, true); return (gb["0-"]!=null&&gb["0+"]!=null&&gb["0-"]+gb["0+"]<5) || (gb["1+"]!=null&&gb["1+"]<5); };
+  if(rowKeys.length>1){
     const lv=[...new Set(us.map(u=>u.mn[1]))].sort((a,b)=>a-b);
     const by=lv.map(y=>us.filter(u=>Math.abs(u.mn[1]-y)<0.6).length);
-    return {cls:"ok", txt:`<b>✓ 入ります</b>　${lv.length>1?`${lv.length}段に分けて（下から ${by.join("こ・")}こ）`:`前後${rows.size}列に分けて`}入れています`};
+    const tops=rowKeys.map(k=>fitGaps(rowBox(k), it.id, true)["1+"]).filter(v=>v!=null);
+    const cols=[...new Set(us.map(u=>u.mn[0]+","+u.mn[2]))];
+    const msg=(it.stack && cols.length<it.c ? `${cols.length}か所に重ねて（いちばん高い所で ${Math.max(...cols.map(c=>us.filter(u=>u.mn[0]+","+u.mn[2]===c).length))}こ）入れています`
+      : `${lv.length>1?`${lv.length}段に分けて（下から ${by.join("こ・")}こ）`:`前後${rowKeys.length}列に分けて`}入れています`)+(tops.length?`／上のすき間 いちばんせまい所で ${mm(Math.min(...tops))}`:"")
+      +(Math.max(...us.map(u=>u.mx[2]))>max[2]+0.3 ? `／前に いちばん長い所で ${mm(Math.max(...us.map(u=>u.mx[2]))-max[2])} はみ出す` : "");
+    if(rowKeys.some(tightRow)) return {cls:"warn", txt:`<b>△ 入りますが、すき間が少なく出し入れしにくい所があります</b>　`+msg};
+    return {cls:"ok", txt:`<b>✓ 入ります</b>　`+msg};
   }
   const G={mn:[Math.min(...us.map(u=>u.mn[0])), us[0].mn[1], us[0].mn[2]], mx:[Math.max(...us.map(u=>u.mx[0])), Math.max(...us.map(u=>u.mx[1])), us[0].mx[2]]};
   const g=fitGaps(G,it.id), parts=[];
@@ -1483,7 +1497,7 @@ function fitStatus(it){
   parts.push(T!=null ? `上のすき間 ${mm(T)}` : "上はあいています");
   if(g["2-"]!=null) parts.push(`うしろのすき間 ${mm(g["2-"])}`);
   parts.push(G.mx[2]<=max[2]+0.3 ? `前まで ${mm(max[2]-G.mx[2])}` : `前に ${mm(G.mx[2]-max[2])} はみ出す`);
-  const tight = (L!=null&&R!=null&&L+R<5) || (T!=null&&T<5);
+  const tight = tightRow(rowKeys[0]);
   if(tight) return {cls:"warn", txt:`<b>△ 入りますが、すき間が少なく出し入れしにくい</b>　`+parts.join("／")};
   return {cls:"ok", txt:`<b>✓ 入ります</b>　`+parts.join("／")};
 }
@@ -1519,7 +1533,8 @@ function fitPlain(o){ return {k:o.k, n:o.n, w:o.w, l:o.l, t:o.t, c:o.c, ori:o.or
 function fitSanitize(d){
   if(!Array.isArray(d)) return [];
   const num=(v,lo,hi,df)=>{ v=+v; return isFinite(v)?Math.min(hi,Math.max(lo,v)):df; };
-  return d.slice(0,12).map((o,i)=>{
+  const ok=o=>o && typeof o==="object" && ["w","l","t"].every(k=>isFinite(+o[k]) && +o[k]>0);
+  return d.filter(ok).slice(0,12).map((o,i)=>{
     const it={id:i+1, k:String(o&&o.k||"custom").slice(0,20), n:String(o&&o.n||"物").slice(0,40),
       w:num(o.w,1,1000,100), l:num(o.l,1,1000,150), t:num(o.t,1,1000,20), c:Math.round(num(o.c,1,99,1)), ori:Math.round(num(o.ori,0,5,0)),
       stack:!!o.stack, auto:o.auto!==false, color:FIT_COLORS[i%FIT_COLORS.length], pos:[], ust:[]};
@@ -1547,8 +1562,10 @@ $("fitAdd").addEventListener("click", ()=>{
     if(![w,l,t].every(v=>isFinite(v)&&v>0&&v<=1000)){ toast("よこ・たて・厚さを 1〜1000mm で入れよう"); return; }
     d={n:"自分で測った物", w, l, t};
   }
-  let c=Math.round(parseFloat($("fitC").value)); if(!(c>=1)) c=1; if(c>99) c=99; $("fitC").value=c;
+  const c0=parseFloat($("fitC").value); let c=Math.round(c0); if(!(c>=1)) c=1; if(c>99) c=99;
+  if(c!==c0){ $("fitC").value=c; toast(`数は 1〜99 の整数にします（${c}こにしました）`); }
   const tate = KM_ITEMS[k] && KM_ITEMS[k].g==="tate";
+  pushUndo();
   const it={id:fitSeq++, k, n:d.n, w:d.w, l:d.l, t:d.t, c, ori: tate ? 0 : 2, stack:false, auto:true, pos:[], ust:[], color:FIT_COLORS[(fitSeq-2)%FIT_COLORS.length]};
   const turned=fitPlace(it, true); fitItems.push(it); fitSave(); refreshFit();
   const st=fitStatus(it);
@@ -1556,12 +1573,13 @@ $("fitAdd").addEventListener("click", ()=>{
 });
 const fitUndo=[];
 $("fitList").addEventListener("click", e=>{
-  if(e.target.id==="fitClear"){ fitItems=[]; fitSave(); refreshFit(); toast("入れた物を全部消しました"); return; }
+  if(e.target.id==="fitClear"){ pushUndo(); fitItems=[]; fitSave(); refreshFit(); toast("入れた物を全部消しました（「元に戻す」で戻せます）"); return; }
   const btn=e.target.closest("button[data-fa]"); if(!btn) return;
   const it=fitItems.find(o=>o.id===+btn.closest("[data-f]").dataset.f); if(!it) return;
+  pushUndo();
   const a=btn.dataset.fa, lv=fitLevels();
   const shift=(k,d)=>{ it.pos.forEach(q=>q[k]+=d); it.auto=false; };
-  if(a==="del"){ fitItems=fitItems.filter(o=>o!==it); toast(`${it.n}を消しました`); }
+  if(a==="del"){ fitItems=fitItems.filter(o=>o!==it); toast(`${it.n}を消しました（「元に戻す」で戻せます）`); }
   else if(a==="ori"){ it.ori=(it.ori+1)%FIT_ORI.length; fitPlace(it, false); }
   else if(a==="stack"){ it.stack=!it.stack; fitPlace(it, false); }
   else if(a==="auto"){ if(fitPlace(it, true)) toast(`向きを「${FIT_ORI[it.ori].n}」にすると、よく入ります`); }
@@ -1619,8 +1637,8 @@ function stretchBoards(src, a, newE){
   const onFace=v=>faces.some(([ov])=>Math.abs(ov-v)<0.6) || Math.abs(v-e0)<0.6 || Math.abs(v-e1)<0.6;
   src.forEach((o,i)=>{ if(thin(o)) return;
     // 細い材料（背板の桟など・30mm以下）は長さをかえず、くっついている側に付いていく
-    if(o[S]<=30.01 && (E>o[S]*2 || state.stock.some(st=>Math.abs(st.w-o[S])<=0.5))){
-      const a0=onFace(o[K]), a1=onFace(o[K]+o[S]);
+    const a0=onFace(o[K]), a1=onFace(o[K]+o[S]);
+    if(o[S]<=30.01 && !(a0&&a1) && (a0!==a1 || E>o[S]*2)){
       const useLo = a0&&!a1 ? true : a1&&!a0 ? false : (o[K]+o[S]/2-e0) < E/2;
       if(useLo){ out[i][K]=mapEnd(o[K]); } else { out[i][K]=r05(mapEnd(o[K]+o[S])-o[S]); }
       return;
@@ -1696,11 +1714,11 @@ function extentOf(bs,a){ const K=["x","y","z"][a], S=["sx","sy","sz"][a]; return
 function sizeRange(a){
   const base=state.boards; if(!base.length) return null;
   const E=extentOf(base,a);
-  const okAt=v=>boardsOK(stretchBoards(base,a,v),a,base);
+  const okAt=v=>{ const bs=stretchBoards(base,a,v); return boardsOK(bs,a,base) && Math.abs(extentOf(bs,a)-v)<=0.6; };
   { const S=["sx","sy","sz"][a]; if(base.every(b=>b[S]<=Math.min(b.sx,b.sy,b.sz)+0.01) && E<=Math.max(...base.map(b=>b[S]))+0.01) return {E:round1(E), lo:Math.floor(E), hi:Math.floor(E), fitsNow:fitsStock(base), fixed:true}; }
   // 今の大きさから1mmずつ確かめ、とちゅうで作れなくなったらそこまで（範囲の中はどの値でも作れる）
   const fitsNow=fitsStock(base);
-  const good=v=>{ const bs=stretchBoards(base,a,v); return boardsOK(bs,a,base) && (!fitsNow || fitsStock(bs)); };
+  const good=v=>{ const bs=stretchBoards(base,a,v); return boardsOK(bs,a,base) && Math.abs(extentOf(bs,a)-v)<=0.6 && (!fitsNow || fitsStock(bs)); };
   let lo=Math.floor(E);
   while(lo-1>=1 && okAt(lo-1)) lo--;
   let hi=Math.floor(E);
@@ -1744,7 +1762,10 @@ for(let a=0;a<3;a++){
     const v=parseFloat($("szN"+a).value), r=szRanges[a]; if(!r) return;
     if(!isFinite(v)){ $("szN"+a).value=r.E; return; }
     if(v>r.hi && v<=2000){ const bs=stretchBoards(state.boards,a,v); if(boardsOK(bs,a,state.boards) && fitsStock(bs)){ szRanges[a]={...r, hi:Math.ceil(v)}; applySize(a, v, false); toast(`${fmt(v)}mm にしました（はぎ合わせの板が分かれ直して、材料に入ります）`); return; } }
-    if(v>r.hi) toast(`材料で作れるのは ${r.hi}mm までです。${r.hi}mm にしました`);
+    if(v>r.hi){
+      let w=null; for(let x=Math.ceil(v); x<=Math.min(2000, Math.ceil(v)+120); x++){ const bs=stretchBoards(state.boards,a,x); if(boardsOK(bs,a,state.boards) && fitsStock(bs)){ w=x; break; } }
+      toast(w ? `${r.hi+1}〜${w-1}mm は、はぎ合わせの板が細くなりすぎて作れません。${w}mm なら作れます（${r.hi}mm にしました）` : `材料で作れるのは ${r.hi}mm までです。${r.hi}mm にしました`);
+    }
     else if(v<r.lo) toast(`中の板どうしがせまくなりすぎるので、${r.lo}mm より小さくできません`);
     applySize(a, v, false);
   });
@@ -3211,14 +3232,21 @@ function titleHTML(N){
   return `<tr><th>作品名</th><td>${esc($("workName").value||"")}</td><th>氏名</th><td>${who}　${st.name?esc(st.name):'<span style="color:#888">（名前を書こう）</span>'}</td></tr>`+
     `<tr><th>材質</th><td>${esc(state.material)}</td><th>投影法</th><td>第三角法</td></tr>`+
     `<tr><th>尺度</th><td>1:${N}</td><th>単位</th><td>mm　（${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日）</td></tr>`+
-    (state.purpose ? `<tr><th>目的</th><td colspan="3">${esc(state.purpose)}</td></tr>` : "");
+    (state.purpose ? `<tr><th>目的</th><td colspan="3">${esc(state.purpose)}</td></tr>` : "")+
+    (fitLine() ? `<tr><th>確かめ</th><td colspan="3">${esc(fitLine())}</td></tr>` : "");
+}
+// 物を入れて確かめた結果（印刷の表題らんに1行）
+function fitLine(){
+  if(!fitItems.length || !state.boards.length) return "";
+  const t=fitItems.map(it=>{ const c=fitStatus(it).cls; return `${it.n}×${it.c} ${c==="ok"?"✓ 入る":c==="warn"?"△ 入るが注意":"✕ 入らない"}`; }).join("／");
+  return t.length>70 ? t.slice(0,69)+"…" : t;
 }
 function buildPrint(kind){
   document.body.dataset.print=kind;
   // 三面図の下があけば、大きめの等角図を別に入れる（A4たて：使える高さ 約273mm、表題らん 約25mm）
   let info=drawViewsTo($("pViews"), 680, true, {iso:false});
   const usedMM = info.ch/(680/180);
-  const titleMM = 28 + (state.purpose ? (state.purpose.length>38 ? 14 : 8) : 0);
+  const titleMM = 28 + (state.purpose ? (state.purpose.length>38 ? 14 : 8) : 0) + (fitLine() ? 8 : 0);
   const restMM = 273 - titleMM - usedMM - 6;
   if(restMM>=55 && !info.empty){
     const c=$("pIso"); c.hidden=false;
@@ -3419,7 +3447,7 @@ $("fileJson").addEventListener("change", e=>{
     if(st.length) state.stock=st;
     if(typeof d.kerf==="number" && isFinite(d.kerf)) state.kerf=clamp(d.kerf,0,10);
     applyMeta(d);
-    if(Array.isArray(d.fit)){ fitItems=fitSanitize(d.fit); fitSeq=fitItems.length+1; fitLastSig=""; fitSave(); }
+    fitItems = Array.isArray(d.fit) ? fitSanitize(d.fit) : []; fitSeq=fitItems.length+1; fitLastSig=""; fitSave();
     syncIdSeq();
     state.sel=null;
     $("kerf").value=state.kerf;
