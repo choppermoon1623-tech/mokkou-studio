@@ -20,6 +20,9 @@
   --fs-xs:14px; --fs-sm:15px; --fs:16px; --fs-lg:18px; --fs-h2:22px; --fs-h1:30px;
   --lh:1.75; --lh-head:1.4; --lh-tight:1.2; --ls:.02em;
   --tap:44px;
+  --white:#fff; --white-a:#ffffffed; --line-soft:#d7e3e0; --soft2:#eef2f1;
+  --ng:#c64b40; --ng-ink:#aa2a22; --ng-bg:#fff4ef; --ng-line:#f4c9b8; --ng-bg2:#ffe3db;
+  --ok-bg:#d9f4e9; --tip-bg:#fdf6e9; --tip-ink:#68441d;
   --f-body:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;
   --f-head:"Zen Kaku Gothic New","BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;
   --side:340px;
@@ -48,9 +51,9 @@ header .actions button:hover{background:var(--head-btn);}
 #saveState{font-size:var(--fs-xs); opacity:.9; white-space:nowrap; min-width:8.5em; text-align:right;}
 #whoTag{flex:0 1 220px; min-width:0; font-size:var(--fs-xs); max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border:1px solid rgba(255,255,255,.35); border-radius:var(--r-pill); padding:2px var(--s2);}
 #whoTag:empty{display:none;}
-@media (max-width: 1300px){ #whoTag{display:none;} }
+@media (max-width: 1400px){ #whoTag{display:none;} }
 #whoSide{display:none; background:var(--accent-bg); border:1px solid var(--accent); border-radius:var(--r-sm); padding:var(--s2) var(--s3); font-size:var(--fs-sm); margin-bottom:var(--s3);}
-@media (max-width: 1300px){ #whoSide.has{display:block;} }
+@media (max-width: 1400px){ #whoSide.has{display:block;} }
 @media (max-width: 1400px){ .brand h1 span{display:none;} }
 
 main{flex:1; overflow:hidden; position:relative; min-height:0;}
@@ -293,14 +296,14 @@ table.tbl td.r{text-align:right;}
 @media screen{
 :root{--side:382px;--bg:#f2f6f5;--soft:#f4f7f6;--line:#dce5e2;--line2:#c7d5d1;--ink:#1b3336;--sub:#506567;--dim:#65777a;
 --accent:#086e65;--accent-bg:#e4f5ef;--accent-dk:#06524c;--accent-text:#06665d;--head:#fff;--head-ink:#213f41;--head-btn:#edf4f2;--grid:#264d5309;
---f-body:"Yu Gothic UI","Meiryo",sans-serif;--f-head:var(--f-body);--fs:15px;--fs-lg:18px;--fs-xs:13px;--fs-sm:14px}
+--f-body:"Yu Gothic UI","Meiryo",sans-serif;--f-head:var(--f-body);--fs:15px;--fs-lg:18px;--fs-xs:14px;--fs-sm:14px}
 header{align-items:center;padding:10px 20px;background:white;border-bottom:1px solid var(--line);box-shadow:0 2px 14px #213f4108;z-index:3;gap:14px}
 .brand,header .actions{padding:0}.brand h1{font-size:19px;letter-spacing:.04em}.brand h1 span{display:none}
 nav.tabs{margin-left:clamp(0px,3vw,56px);gap:5px}
 nav.tabs button{border-radius:10px;font-weight:600;display:flex;align-items:center;gap:4px}
-nav.tabs button b{background:#e8efee;color:#506566;font-family:Arial}
-nav.tabs button.on{background:var(--accent);color:white}
-nav.tabs button.on b{background:white;color:var(--accent)}
+nav.tabs button b{background:var(--soft2);color:var(--sub)}
+nav.tabs button.on{background:var(--accent-bg);color:var(--accent-text);box-shadow:inset 0 -3px 0 var(--accent)}
+nav.tabs button.on b{background:var(--white);color:var(--accent-text)}
 nav.tabs button:not(.on):hover{background:var(--soft)}
 header .actions button{border:1px solid var(--line);font-size:14px;display:flex;align-items:center;gap:5px}
 #saveState{color:var(--accent);min-width:0;margin-right:6px}
@@ -313,26 +316,26 @@ header .actions button{border:1px solid var(--line);font-size:14px;display:flex;
 #sidebar #ideaHead{margin-top:4px}
 #sidebar .stepno{display:none}
 .modeseg{background:var(--soft);border:none;padding:4px;border-radius:11px}
-.modeseg button{min-height:38px;color:var(--sub);border:none!important}
+.modeseg button{min-height:44px;color:var(--sub);border:none!important}
 .modeseg button.on{border-radius:8px;background:white;color:var(--accent);box-shadow:0 1px 4px #162f3124}
-.qno{font:700 13px/21px Arial;color:var(--accent);background:var(--accent-bg);border:none;border-radius:5px;padding:0 6px}
+.qno{font:700 14px/22px var(--f-body);color:var(--accent);background:var(--accent-bg);border:none;border-radius:5px;padding:0 6px}
 .km-probs{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .km-prob,.km-prob[aria-pressed=true]{border:1px solid var(--line);padding:8px;gap:8px;line-height:1.4;font-size:14px;font-weight:600;border-radius:11px;min-height:64px}
 .km-prob[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .km-prob .ic,.km-prob[aria-pressed=true] .ic{color:var(--ink);background:transparent;border:0;flex:0 0 39px}
 .km-prob .ic svg{width:39px;height:39px}
-.km-prob .tx small{font-size:12px;line-height:1.55}
+.km-prob .tx small{font-size:14px;line-height:1.55}
 .km-prob:last-child{grid-column:1/-1;min-height:44px;padding:3px 9px}
 .km-prob:last-child .tx{display:block}.km-prob:last-child small{margin-left:9px}
 .km-prob:last-child svg{width:30px}
 .howseg{border-color:var(--line);border-radius:10px}
 .howseg button{align-items:center;font-size:14px;gap:4px}
-.km-item{background:#f7f9f8;padding:10px}
-#kmAddItem{font-size:14px;border:0;color:var(--accent);padding:0 4px;font-weight:600;min-height:36px}
+.km-item{background:var(--soft);padding:10px}
+#kmAddItem{font-size:14px;border:0;color:var(--accent);padding:0 4px;font-weight:600;min-height:44px}
 #kmGo.primary,#btnTpl{box-shadow:0 4px 10px #086e6525;min-height:48px;font-size:16px}
 #sidebar{scroll-padding-bottom:78px;padding-bottom:0}
 #sidebar>.next-step{margin-bottom:24px}
-#kmAction:has(.primary){position:sticky;bottom:0;z-index:1;padding:3px 0 13px;background:white;box-shadow:0 -8px 10px #ffffffed}
+#kmAction:has(.primary){position:sticky;bottom:0;z-index:1;padding:3px 0 13px;background:white;box-shadow:0 -8px 10px var(--white-a)}
 #kmAction{margin-top:6px}
 #kmAction .btn{margin:0}
 #kmAction:focus-within{z-index:1}
@@ -341,34 +344,34 @@ header .actions button{border:1px solid var(--line);font-size:14px;display:flex;
 #kmGo:after,#btnTpl:after{content:"→";margin-left:10px}
 #kmResult:empty{display:none}
 #kmResult{scroll-margin-top:4px}
-input:disabled,select:disabled,.btn:disabled{opacity:1;color:#596966;background:#eef2f1;border-color:#e2e9e7}
+input:disabled,select:disabled,.btn:disabled{opacity:1;color:var(--sub);background:var(--soft2);border-color:var(--line)}
 #stage{background:radial-gradient(ellipse at 50% 48%,#fdfefb 10%,#eff5f4 68%,#e3ecec);isolation:isolate}
-#viewSeg{left:18px;top:17px;border:1px solid #d7e3e0;background:#ffffffed;gap:2px;padding:4px;box-shadow:var(--shadow);border-radius:12px}
-#viewSeg button{border-radius:8px;border:0;min-height:35px;font-size:14px}
-#viewSeg button.on{color:white;background:var(--accent)}
-#btnHelp{right:18px;top:17px;border-color:#d7e3e0;box-shadow:var(--shadow)}
-#cutBadge{position:absolute;right:73px;top:17px;background:#fff;color:#08675b;box-shadow:var(--shadow);border-color:#d7e3e0;font-weight:600;font-size:14px;gap:8px}
-#cutBadge.alert{color:#a8311b;background:#fff4ef;border-color:#f4c9b8}
-#cutBadge:before{content:"✓";background:#d9f4e9;border-radius:50%;width:22px;line-height:22px}
-#cutBadge.alert:before{content:"!";background:#ffe3db}
-#cutBadge:after{content:"›";font:21px Arial}
+#viewSeg{left:18px;top:17px;border:1px solid var(--line-soft);background:var(--white-a);gap:2px;padding:4px;box-shadow:var(--shadow);border-radius:12px}
+#viewSeg button{border-radius:8px;border:0;min-height:44px;font-size:14px}
+#viewSeg button.on{color:var(--accent-text);background:var(--accent-bg);box-shadow:inset 0 0 0 1.5px var(--accent);font-weight:700}
+#btnHelp{right:18px;top:17px;border-color:var(--line-soft);box-shadow:var(--shadow)}
+#cutBadge{position:absolute;right:73px;top:17px;background:var(--white);color:var(--accent-text);box-shadow:var(--shadow);border-color:var(--line-soft);font-weight:600;font-size:14px;gap:8px}
+#cutBadge.alert{color:var(--ng-ink);background:var(--ng-bg);border-color:var(--ng-line)}
+#cutBadge:before{content:"✓";background:var(--ok-bg);border-radius:50%;width:22px;line-height:22px}
+#cutBadge.alert:before{content:"!";background:var(--ng-bg2)}
+#cutBadge:after{content:"›";font:21px/1 var(--f-body)}
 #dimInfo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-weight:400;border-bottom:1px solid var(--line);padding-bottom:10px;color:var(--sub)}
 #dimText{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
-#dimText strong{color:var(--ink);font:bold 21px/1.2 Arial;margin:0 3px 0 7px}
+#dimText strong{color:var(--ink);font:bold 21px/1.2 var(--f-body);font-variant-numeric:tabular-nums;margin:0 3px 0 7px}
 #dimText span{white-space:nowrap;font-size:14px}
 #vbar{background:white;padding:14px 20px;gap:10px 17px;font-size:14px}
-#vbar .btn{min-height:40px}#vbar .icon-btn{width:40px}
+#vbar .btn{min-height:44px}#vbar .icon-btn{width:44px}
 #vbar .grp input{width:110px}
 #vbar .check{margin-left:auto}
-#stageHint{color:#526769;position:absolute;bottom:15px;right:17px;font-size:13px;pointer-events:none}
-#stockTip{background:#fdf6e9;display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:10px;color:#68441d;font-size:13px;line-height:1.6;margin:0 0 12px}
+#stageHint{color:var(--sub);position:absolute;bottom:15px;right:17px;font-size:14px;pointer-events:none}
+#stockTip{background:var(--tip-bg);display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:10px;color:var(--tip-ink);font-size:14px;line-height:1.6;margin:0 0 12px}
 #stockTip svg{flex-shrink:0}
 #shapes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 #shapes button{flex-direction:column;padding:6px;font-size:14px}
 #shapes button.on{border-color:var(--accent);color:var(--accent);background:var(--accent-bg);font-weight:bold}
 #shapes canvas{width:100%;max-width:142px}
 #boardList button{background:var(--soft)}
-#boardList .dims{font-size:12px}
+#boardList .dims{font-size:14px}
 #boardList button>span:nth-child(3){overflow-wrap:anywhere}
 #editor{scroll-margin-top:4px}
 #toast{max-width:580px}
@@ -387,37 +390,37 @@ header .actions button{padding:0 7px}
 }
 @media screen and (max-width:760px){
 header{padding:6px 9px;gap:4px}.brand h1{font-size:16px}.brand{gap:3px}
-header .actions button{padding:0 7px;font-size:13px}.actions svg{display:none}
-nav.tabs{gap:2px}nav.tabs button{flex:auto;padding:0 4px;gap:1px;justify-content:center;font-size:13px}
+header .actions button{padding:0 7px;font-size:14px}.actions svg{display:none}
+nav.tabs{gap:2px}nav.tabs button{flex:auto;padding:0 4px;gap:1px;justify-content:center;font-size:14px}
 #tab-design{scroll-padding-top:12px}#viewport{height:59svh;min-height:470px}
 #sidebar{padding:0 16px 28px}#stepNav{padding:10px 0}
 #viewSeg{top:9px;left:10px;padding:3px}#viewSeg button{padding:0 9px}
 #btnHelp{top:9px;right:10px}
-#cutBadge{top:auto;bottom:6px;right:8px;min-height:35px;font-size:12px;padding:0 8px;gap:5px}
-#dimText{gap:4px 12px}#dimText strong{font-size:17px}#dimText span{font-size:12px}
-#vbar{font-size:13px}#vbar .grp{gap:5px}#vbar .grp input{width:95px}
-#vbar .btn{padding:0 8px}#vbar .check{min-height:30px}
+#cutBadge{top:auto;bottom:6px;right:8px;min-height:44px;font-size:14px;padding:0 8px;gap:5px}
+#dimText{gap:4px 12px}#dimText strong{font-size:17px}#dimText span{font-size:14px}
+#vbar{font-size:14px}#vbar .grp{gap:5px}#vbar .grp input{width:95px}
+#vbar .btn{padding:0 8px}#vbar .check{min-height:44px}
 #toast{width:calc(100% - 24px)}#sidebar h2,#editor,#kmResult{scroll-margin-top:70px}
 }
 @media screen and (max-width:360px){
 .brand h1{font-size:14px}.actions{gap:2px!important}nav.tabs button b{display:none}
-#sidebar{padding:0 10px 24px}#stepNav button{font-size:13px}
+#sidebar{padding:0 10px 24px}#stepNav button{font-size:14px}
 }
 /* 収納チェックの吹き出しは3Dの作業台にだけ重ねる。 */
 #fitNotes{position:absolute;top:0;left:0;z-index:1;display:grid;gap:6px;overflow:auto;overscroll-behavior:contain;
   max-width:min(228px,46%);border-radius:12px;box-shadow:0 3px 12px #4619141c;scrollbar-width:thin}
 .fit-note{font:inherit;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:9px;
-  background:#fff;border:1.5px solid #c64b40;border-left:5px solid #c64b40;border-radius:12px;
+  background:var(--white);border:1.5px solid var(--ng);border-left:5px solid var(--ng);border-radius:12px;
   padding:8px 12px 8px 11px;cursor:pointer;text-align:left;line-height:1.35;color:var(--ink)}
 .fit-note strong{overflow-wrap:anywhere;font-size:15px}
-.fit-note span{grid-column:1;color:#aa2a22;font-size:14px;font-weight:700}
-.fit-note::after{content:"›";grid-area:1/2/3/3;color:#ad342d;font:24px/1 Arial}
-.fit-note:hover,.fit-note:focus-visible{background:#fff3ef;outline-offset:-3px}
+.fit-note span{grid-column:1;color:var(--ng-ink);font-size:14px;font-weight:700}
+.fit-note::after{content:"›";grid-area:1/2/3/3;color:var(--ng-ink);font:24px/1 var(--f-body)}
+.fit-note:hover,.fit-note:focus-visible{background:var(--ng-bg);outline-offset:-3px}
 .fit-it:focus{outline:3px solid var(--accent);outline-offset:2px}
 @media(max-width:940px){
  #fitNotes{max-width:min(170px,46%)}
  .fit-note{padding:6px 8px;column-gap:4px}
- .fit-note strong,.fit-note span{font-size:13px}
+ .fit-note strong,.fit-note span{font-size:14px}
 }
 </style>
 </head>
@@ -1995,6 +1998,7 @@ $("btnAdd").addEventListener("click", ()=>{
   if(state.boards.length>=MAX_BOARDS){ toast(`板は ${MAX_BOARDS} 枚までです`); return; }
   const s=state.stock[+$("addStock").value], length=r05(+$("addLen").value);
   if(!s?.count || !Number.isFinite(length) || length<=s.t || length>Math.min(2000,s.len)){toast("使う板と切る長さを確かめよう");return;}
+  if(length<s.w/2){toast(`木目が短すぎて割れやすい板になります。幅 ${fmt(s.w)}mm の板は ${fmt(s.w/2)}mm 以上の長さで切ろう`);return;}
   let n = state.boards.length+1;
   while(state.boards.some(b=>b.name==="板"+n)) n++;
   const {max} = bbox();
@@ -2038,6 +2042,8 @@ function bindEd(id, key){
       const b=selBoard(); if(!b) return;
       const a=editAxes(b),v=r05(+el.value);
       if(key!==sizeKeys[a.l] || v<=b[sizeKeys[a.t]] || v>2000){toast("板の長さを確認しよう");refreshEditor();return;}
+      const bw=b[sizeKeys[a.w]];
+      if(v<bw/2){toast(`木目が短すぎて割れやすい板になります。幅 ${fmt(bw)}mm の板は ${fmt(bw/2)}mm 以上の長さにしよう`);refreshEditor();return;}
       tryBoardChange(b,{[key]:v});
     });
     return;
@@ -3314,13 +3320,15 @@ $("viewSel").addEventListener("change", ()=>{
 /* ================= 木取り図 ================= */
 // 横引き専用。厚さと板幅を固定し、材料の長さ方向だけを割り付ける。
 const sameMM=(a,b)=>Math.abs(a-b)<1e-6;
-function stockAxes(b,s){
+function stockAxes(b,s,allowShort){
   const sizes=[b.sx,b.sy,b.sz], t=thicknessAxis(b);
   if(!sameMM(sizes[t],s.t)) return null;
   const w=sizes.findLastIndex((v,i)=>i!==t && sameMM(v,s.w));
   if(w<0) return null;
   const l=3-t-w;
-  return {t,w,l,len:sizes[l],rot:sizes[l]<s.w};
+  // 長さが材料の幅の半分より短いと、木目が短い向きに走る細長い板になり割れやすい。この取り方は使わない。
+  if(sizes[l] < s.w/2-1e-6) return allowShort ? {t,w,l,len:sizes[l],short:true} : null;
+  return {t,w,l,len:sizes[l]};
 }
 function stockFor(b){
   return state.stock.filter(s=>s.count>0 && stockAxes(b,s)).sort((x,y)=>x.w-y.w)[0];
@@ -3333,21 +3341,22 @@ function computeCutting(boards=state.boards){
   });
   const parts=boards.map((b,no)=>{
     const [t,w,l]=[b.sx,b.sy,b.sz].sort((a,b)=>a-b);
-    const options=[];
-    let match=false;
+    const options=[], widths=new Set();
+    let match=false, short=false, shortLen=0;
     insts.forEach((s,i)=>{
-      const a=stockAxes(b,s);
+      const a=stockAxes(b,s,true);
       if(!a) return;
-      match=true;
-      if(a.len<=s.len+1e-6) options.push({i,len:a.len,rot:a.rot});
+      if(a.short){ short=true; shortLen=a.len; return; }
+      match=true; widths.add(s.w);
+      if(a.len<=s.len+1e-6) options.push({i,len:a.len});
     });
-    return {id:b.id,name:b.name,no,t,w,l,color:boardColor(b),options,match};
+    return {id:b.id,name:b.name,no,t,w,l,color:boardColor(b),options,match,short,shortLen,widths:[...widths]};
   });
   // 同じ寸法の材料の対称な探索を省き、最初の並べ方で収まらないときだけ割り付けを戻して試す。
   const order=parts.filter(p=>p.options.length).sort((a,b)=>a.options.length-b.options.length || b.l-a.l || b.w-a.w);
   const left=insts.map(s=>s.len), plan=[];
   const candidates=p=>p.options.filter(o=>o.len<=left[o.i]+1e-6)
-    .sort((a,b)=>a.rot-b.rot || left[a.i]-left[b.i]);
+    .sort((a,b)=>left[a.i]-left[b.i]);
   let budget=boards.length<=24 && insts.length<=16 ? 1400 : 0;
   function search(k){
     if(k===order.length) return true;
@@ -3372,7 +3381,7 @@ function computeCutting(boards=state.boards){
     const o=plan[k]; if(!o) return;
     const s=insts[o.i], right=s.parts.length%2===1;
     p.w=s.w; p.l=o.len;
-    s.parts.push({p,x:right?s.xR-o.len:s.xL,y:0,w:s.w,l:o.len,rot:o.rot});
+    s.parts.push({p,x:right?s.xR-o.len:s.xL,y:0,w:s.w,l:o.len});
     if(right) s.xR-=o.len+kerf; else s.xL+=o.len+kerf;
     placedIds.add(p.id);
   });
@@ -3381,11 +3390,13 @@ function computeCutting(boards=state.boards){
   return {insts,unplaced,parts,placedIds,rip};
 }
 function cutIssue(p){
-  return !p.match ? "材料の厚さ・幅と合いません" : !p.options.length ? "材料より長いです" : "材料の残りが足りません";
+  if(!p.match) return p.short ? `木目が短すぎます（長さ ${fmt(p.shortLen)}mm。材料の幅の半分以上の長さにしよう）` : "材料の厚さ・幅と合いません";
+  if(!p.options.length) return "材料より長いです";
+  return `幅 ${p.widths.map(fmt).join("・")}mm の材料が足りません（材料の枚数をふやそう）`;
 }
 function cutSummary(res){
-  const bad=res.unplaced.filter(p=>!p.match).length;
-  return bad ? `板幅・厚さを見直そう（${bad}枚）` : res.unplaced.length ? `材料が足りません（${res.unplaced.length}枚）` : "横引きだけで木取りできます";
+  const bad=res.unplaced.filter(p=>!p.match).length, short=res.unplaced.filter(p=>!p.match&&p.short).length;
+  return short ? `木目が短い板があります（${short}枚）` : bad ? `板幅・厚さを見直そう（${bad}枚）` : res.unplaced.length ? `材料が足りません（${res.unplaced.length}枚）` : "横引きだけで木取りできます";
 }
 
 // 材料ごとの木取り図を描く。list＝描く材料、footer＝木目の説明を入れるか
@@ -3421,14 +3432,14 @@ function drawCutRows(cv, cw, dpr, list, footer, maxPx){
       ctx.strokeStyle="#5a3a18"; ctx.lineWidth=1.2;
       ctx.strokeRect(rx,ryy,rw,rh);
       ctx.fillStyle=INK;
-      const label=`${partNo(pt.p.no)} ${pt.p.name}  ${fmt(pt.w)}×${fmt(pt.l)}${pt.rot?"  ↻木目は短い向き":""}`;
+      const label=`${partNo(pt.p.no)} ${pt.p.name}  ${fmt(pt.w)}×${fmt(pt.l)}`;
       ctx.font="13px sans-serif";
       if(rh>=15 && ctx.measureText(label).width < rw-6){
         ctx.fillText(label, rx+4, ryy+rh/2+5);
-      }else if(rh>=13 && ctx.measureText(partNo(pt.p.no)+pt.p.name+(pt.rot?" ↻":"")).width < rw-4){
-        ctx.fillText(partNo(pt.p.no)+pt.p.name+(pt.rot?" ↻":""), rx+3, ryy+rh/2+5);
+      }else if(rh>=13 && ctx.measureText(partNo(pt.p.no)+pt.p.name).width < rw-4){
+        ctx.fillText(partNo(pt.p.no)+pt.p.name, rx+3, ryy+rh/2+5);
       }else if(rh>=13 && rw>=15){
-        ctx.fillText(partNo(pt.p.no)+(pt.rot&&rw>=30?"↻":""), rx+2, ryy+rh/2+5);
+        ctx.fillText(partNo(pt.p.no), rx+2, ryy+rh/2+5);
       }
     }
     ctx.strokeStyle="#7a5a30"; ctx.lineWidth=1.4;
@@ -3443,7 +3454,7 @@ function drawCutRows(cv, cw, dpr, list, footer, maxPx){
   }
   if(footer){
     ctx.fillStyle="#5b5246"; ctx.font="13px sans-serif";
-    ctx.fillText(`横線＝木目　切りしろ ${fmt(state.kerf)}mm　↻＝木目が短い辺に沿う板`,14,ch-6,cw-24);
+    ctx.fillText(`横線＝木目（板の長さの向き）　切りしろ ${fmt(state.kerf)}mm`,14,ch-6,cw-24);
   }
 }
 function drawCuttingTo(cv, cw, dprOverride){
@@ -3487,14 +3498,13 @@ function drawCutting(){
 function drawPartsTable(res){
   const tb=$("partsTable").querySelector("tbody");
   const byId=new Map(res.parts.map(p=>[p.id,p]));
-  const rotIds=new Set(res.insts.flatMap(i=>i.parts.filter(q=>q.rot).map(q=>q.p.id)));
   tb.innerHTML="";
   state.boards.forEach((b,i)=>{
     const p=byId.get(b.id);
     const ok=res.placedIds.has(b.id);
     const tr=document.createElement("tr");
     tr.innerHTML=`<td>${partNo(i)}</td><td class="l">${esc(b.name)}</td><td>${esc(state.material)}</td><td class="num">${fmt(p.t)}×${fmt(p.w)}×${fmt(p.l)}</td><td>1</td>`+
-      `<td>${ok?'<span class="okmark">✓ 取れる</span>'+(rotIds.has(b.id)?'<br><small>↻ 90°回して取る</small>':''):'<span class="ngmark">✕ 入らない</span>'}</td>`;
+      `<td>${ok?'<span class="okmark">✓ 取れる</span><br><small>長さ '+fmt(p.l)+'mm に切る</small>':'<span class="ngmark">✕ 入らない</span>'}</td>`;
     tb.appendChild(tr);
   });
   if(!state.boards.length) tb.innerHTML=`<tr><td colspan="6">板がありません</td></tr>`;
