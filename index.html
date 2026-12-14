@@ -130,6 +130,7 @@ label.check{display:inline-flex; align-items:center; gap:var(--s2); min-height:v
 .km-prob .tx small{font-size:var(--fs-xs); color:var(--sub); font-weight:400;}
 .km-prob[aria-pressed="true"]{border:2px solid var(--accent); background:var(--accent-bg); font-weight:700; padding:calc(var(--s2) - 1px) calc(var(--s3) - 1px);}
 .km-prob[aria-pressed="true"] .ic{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
+#fitBox{scroll-margin-top:76px;}
 .km-item{background:var(--card); border:1px solid var(--line); border-radius:var(--r-sm); padding:var(--s2) var(--s3); margin-bottom:var(--s2);}
 .km-item .top{display:flex; gap:var(--s2); align-items:flex-end;}
 .km-item .top .field{flex:1; min-width:0; margin:0;}
@@ -638,6 +639,7 @@ nav.tabs{gap:2px}nav.tabs button{flex:auto;padding:0 4px;gap:1px;justify-content
     <div id="vbar">
       <div id="dimInfo"><span id="dimText" class="num"></span></div>
       <div class="grp"><button class="btn icon-btn" id="btnZoomIn" aria-label="拡大">＋</button><button class="btn icon-btn" id="btnZoomOut" aria-label="縮小">－</button><button class="btn" id="btnFit">全体を見る</button></div>
+      <button class="btn" id="btnFitOpen">しまう物を入れる</button>
       <div class="grp" id="moveGrp" hidden><span class="unit">選んだ板を</span><button class="btn" id="btnUp">上へ</button><button class="btn" id="btnDown">下へ</button></div>
       <label class="grp">組み立て⇔分解<input type="range" id="explode" min="0" max="100" value="0"></label>
       <label class="check"><input type="checkbox" id="chkNails" checked>くぎの位置を見せる</label>
@@ -1489,10 +1491,11 @@ function kmApply(p){
     state.km.autoName=(state.km.items[0].name.replace(/（.*）/,"")+"の"+p.title.replace(/（.*）/,"")).slice(0,30);
     $("workName").value=state.km.autoName; refreshWho();
   }
+  const putN=kmPutItems();
   fitView(); updateAll();
   kmFold(p);
   $("szHead").scrollIntoView({behavior:"smooth", block:"start"});
-  toast(p.ok ? "板を作りました。「大きさ」で、のばしたり縮めたりできます" : "板を作りました。材料が足りない板があります（3 木取り図 で確かめよう）");
+  toast(p.ok ? `板を作りました。${putN?"しまう物も3Dに入れています。":""}「大きさ」で、のばしたり縮めたりできます` : "板を作りました。材料が足りない板があります（3 木取り図 で確かめよう）");
 }
 $("modeSeg").addEventListener("click", e=>{ const b=e.target.closest("button[data-mode]"); if(!b) return; state.km.mode=b.dataset.mode; refreshKmUI(); saveLS(); });
 $("kmProbs").addEventListener("click", e=>{
@@ -1774,13 +1777,32 @@ $("fitAdd").addEventListener("click", ()=>{
   }
   const c0=parseFloat($("fitC").value); let c=Math.round(c0); if(!(c>=1)) c=1; if(c>99) c=99;
   if(c!==c0){ $("fitC").value=c; toast(`数は 1〜99 の整数にします（${c}こにしました）`); }
-  const tate = KM_ITEMS[k] && KM_ITEMS[k].g==="tate";
   pushUndo();
-  const it={id:fitSeq++, k, n:d.n, w:d.w, l:d.l, t:d.t, c, ori: tate ? 0 : 2, stack:false, auto:true, pos:[], ust:[], color:FIT_COLORS[(fitSeq-2)%FIT_COLORS.length]};
-  const turned=fitPlace(it, true); fitItems.push(it); fitSave(); refreshFit();
+  const {it, turned}=fitMakeItem(k, d, c); fitSave(); refreshFit();
   const st=fitStatus(it);
   if(st.cls==="ng"){ toast(`${it.n}の赤い吹き出しを押すと、向きや位置を変えられます`); return; }
   toast(`${it.n}を入れました。`+(st.cls==="ok"?"下に「すき間」が出ます":"△ の説明を見よう")+(turned?`（向きを「${FIT_ORI[it.ori].n}」にしました）`:""));
+});
+// 物を1種類入れる（入れてみる・案を使うの両方から）
+function fitMakeItem(k,d,c){
+  const tate = KM_ITEMS[k] && KM_ITEMS[k].g==="tate";
+  const it={id:fitSeq++, k, n:d.n, w:d.w, l:d.l, t:d.t, c, ori: tate ? 0 : 2, stack:false, auto:true, pos:[], ust:[], color:FIT_COLORS[(fitSeq-2)%FIT_COLORS.length]};
+  const turned=fitPlace(it, true); fitItems.push(it);
+  return {it, turned};
+}
+// 困りごとの「しまう物」を、作った板の中に入れて見せる（前に入れた物は入れかえる）
+function kmPutItems(){
+  const its=state.km.items.filter(it=>it.c>0 && it.w>0 && it.l>0 && it.t>0).slice(0,12);
+  fitItems=[]; fitSeq=1;
+  for(const it of its) fitMakeItem(it.k, {n:it.name, w:it.w, l:it.l, t:it.t}, Math.min(99,Math.round(it.c)));
+  fitLastSig=state.boards.map(b=>[b.x,b.y,b.z,b.sx,b.sy,b.sz].join(",")).join(";");
+  fitSave(); if(its.length) $("fitBox").open=true;
+  return its.length;
+}
+$("btnFitOpen").addEventListener("click", ()=>{
+  if(!state.boards.length){ toast("先に板を作ろう（困りごとから設計案をつくるか、形を選ぶ）"); return; }
+  const box=$("fitBox"); box.open=true;
+  box.scrollIntoView({behavior:"smooth", block:"start"}); $("fitK").focus({preventScroll:true});
 });
 const fitUndo=[];
 $("fitList").addEventListener("click", e=>{
