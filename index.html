@@ -1209,33 +1209,40 @@ function kmStand(items, si, opt){
   const t=si.t, out=[];
   const T=items.reduce((a,it)=>a+it.c*it.t,0);
   const hmax=Math.max(...items.map(it=>it.l)), wmax=Math.max(...items.map(it=>it.w));
-  const inner=c5(T*1.1+10);
+  const D0=snapW(Math.max(60,c5(wmax+10)),si);
+  // 底板・棚板の長さ＝内のり。材料の幅の半分より短いと木目が短く割れやすいので、そこまで広げる（細い材料の幅ちょうどなら、その材料から取れる）
+  const minIn=c5(D0/2);
+  const widen=v=>(v>=minIn-1e-6 || si.widths.some(w=>Math.abs(w-v)<1e-6)) ? v : minIn;
+  const wideLine=`底板の木目が短くならないよう、内のりを ${minIn}mm に広げました（板の長さは材料の幅 ${fmt(D0)}mm の半分以上）`;
+  const inner0=c5(T*1.1+10), inner=widen(inner0);
   const sumLine=`並べる厚さの合計：${items.map(it=>`${fmt(it.t)}mm×${it.c}`).join("＋")} ＝ ${fmt(T)}mm`;
-  const D=snapW(Math.max(60,c5(wmax+10)),si);
+  const D=D0;
   let dLine=`奥行き：材料の幅 ${fmt(D)}mm をそのまま使います`+(wmax>D?`（物が約${fmt(wmax-D)}mm前に出ます）`:"");
   if(opt.back) dLine+=`。背板が付く場合は外寸に＋${fmt(t)}mm`;
   // 案：本立て（上があいている）
   {
-    const m=kmMaker(), H=Math.max(80,c5(hmax*0.6)), W=inner+2*t;
+    const m=kmMaker(), H=Math.max(80,c5(hmax*0.6),minIn), W=inner+2*t;
     const sl=m.add("側板（左）",0,0,0,t,H,D), sr=m.add("側板（右）",W-t,0,0,t,H,D);
     m.add("底板",t,0,0,inner,t,D);
     if(opt.round){ const r=Math.max(5,Math.min(30,c5(Math.min(H,D)/5))); for(const s of [sl,sr]){ s.r=r; s.rc=[0,1,0,1]; } }
-    const why=[sumLine, `内のりの幅：${fmt(T)}×1.1（取り出すゆとり）＋10 ≒ ${inner}mm`, `幅：内のり ${inner}＋板の厚さ ${fmt(t)}×2 ＝ ${fmt(W)}mm`,
-        (H>c5(hmax*0.6) ? `高さ：もののたての6割は低すぎるので ${H}mm（倒れないための高さ）` : `高さ：もののたて ${fmt(hmax)}mm の6割 ≒ ${H}mm（立てた物をささえる高さ）`), dLine];
+    const why=[sumLine, `内のりの幅：${fmt(T)}×1.1（取り出すゆとり）＋10 ≒ ${inner0}mm`, ...(inner!==inner0?[wideLine]:[]), `幅：内のり ${inner}＋板の厚さ ${fmt(t)}×2 ＝ ${fmt(W)}mm`,
+        (H>c5(hmax*0.6) ? `高さ：もののたての6割は低すぎるので ${H}mm（倒れないための高さ・側板の木目が短くならない長さ）` : `高さ：もののたて ${fmt(hmax)}mm の6割 ≒ ${H}mm（立てた物をささえる高さ）`), dLine];
     kmBackSlats(m, W, H, [], si, opt, why);
     out.push({title:"本立て（上があいている）", good:"出し入れしやすく、机の上に置ける", boards:m.bs, why});
   }
   // 案：天板つきの棚（材料の長さに入るよう段に分ける）
   const rMin=Math.min(12,Math.max(1,Math.ceil(inner/Math.max(1,si.maxLen-2*t))));
   const shelf=(r)=>{
-    const m=kmMaker(), rowIn=c5(T*1.1/r+10), rowH=c5(hmax+15), W=rowIn+2*t, H=r*rowH+(r+1)*t;
+    // 天板（内のり＋板2枚）も同じ材料から取るので、棚は細い材料の幅に合わせず、材料の幅の半分まで広げる
+    const rowIn0=c5(T*1.1/r+10), rowIn=Math.max(rowIn0,minIn);
+    const m=kmMaker(), rowH=Math.max(c5(hmax+15),c5((minIn-t)/r)), W=rowIn+2*t, H=r*rowH+(r+1)*t;
     m.add("側板（左）",0,0,0,t,H-t,D); m.add("側板（右）",W-t,0,0,t,H-t,D);
     m.add("底板",t,0,0,rowIn,t,D);
     const shelfYs=[];
     for(let k=1;k<r;k++){ const y=t+k*rowH+(k-1)*t; shelfYs.push(y); m.add("棚板"+(r>2?k:""),t,y,0,rowIn,t,D); }
     const top=m.add("天板",0,H-t,0,W,t,D);
     if(opt.round){ top.r=10; top.rc=[0,0,1,1]; }
-    const why=[sumLine, r===1 ? `内のりの幅：${fmt(T)}×1.1＋10 ≒ ${rowIn}mm` : `1段の内のりの幅：${fmt(T)}×1.1÷${r}段＋10 ≒ ${rowIn}mm`,
+    const why=[sumLine, r===1 ? `内のりの幅：${fmt(T)}×1.1＋10 ≒ ${rowIn0}mm` : `1段の内のりの幅：${fmt(T)}×1.1÷${r}段＋10 ≒ ${rowIn0}mm`, ...(rowIn!==rowIn0?[wideLine]:[]),
         `1段の高さ：もののたて ${fmt(hmax)}＋取り出すゆとり15 ≒ ${rowH}mm`, `高さ：${rowH}×${r}段＋板 ${fmt(t)}×${r+1}枚 ＝ ${fmt(H)}mm`,
         `幅：内のり ${rowIn}＋板の厚さ ${fmt(t)}×2 ＝ ${fmt(W)}mm（天板は左右の側板にのせる）`, dLine];
     kmBackSlats(m, W, H, shelfYs, si, opt, why);
@@ -1387,6 +1394,19 @@ function refreshKmUI(){
   $("kmRound").checked=km.round; $("kmHandle").checked=km.handle; $("kmBack").checked=km.back;
 }
 let kmLast=[];
+// 材料の枚数を足せば作れる案なら、どの材料をあと何枚かを返す（だめなら null）
+function kmMoreStock(p){
+  if(!p.unplaced?.length || p.boards.some(b=>Math.max(b.sx,b.sy,b.sz)>2000)) return null;
+  const saved=state.stock;
+  try{
+    for(let k=1;k<=4;k++) for(let i=0;i<saved.length;i++){
+      if(!saved[i].count) continue;
+      state.stock=saved.map((s,j)=>j===i?{...s,count:s.count+k}:s);
+      if(computeCutting(p.boards).unplaced.length===0) return {i,k,w:saved[i].w};
+    }
+  } finally { state.stock=saved; }
+  return null;
+}
 // 材料が変わったら、出ている案（まだ選んでいないもの）は作りなおしてもらう
 function kmStockChanged(){ kmClear(); setupStockChoices(); refreshSizeUI(); refreshEditor(); draw3D(); }
 function kmClear(){ $("kmResult").innerHTML=""; $("kmGo").classList.add("primary"); $("kmGo").textContent="設計案をつくる"; }
@@ -1405,7 +1425,7 @@ function kmRender(){
     box.firstChild.focus();
     return;
   }
-  kmLast=kmProposals().filter(p=>p.ok);
+  kmLast=kmProposals().filter(p=>p.ok || (!p.invalid && (p.more=kmMoreStock(p))));
   if(!kmStockInfo().maxW){ box.innerHTML='<div class="err-summary" role="alert">材料がありません。木取り図で使う材料を登録しよう。</div>'; return; }
   const si=kmStockInfo();
   const best=kmLast.findIndex(p=>p.ok);
@@ -1425,17 +1445,19 @@ function kmRender(){
       <div class="km-h"><b>案${"ABC"[i]}　${esc(p.title)}</b><span class="km-tags">${i===best?`<span class="km-best">おすすめ</span>`:""}<span class="badge ${p.ok?"ok":"ng"}">${p.ok?"✓ 材料で作れる":"✕ 材料が足りない"}</span></span></div>
       <canvas width="600" height="300" data-i="${i}" aria-label="案${"ABC"[i]}の形"></canvas>
       <div class="km-size num">幅${fmt(p.size[0])}×高さ${fmt(p.size[1])}×奥行き${fmt(p.size[2])}mm<span>板${p.boards.length}枚</span></div>
-      <div class="hint">${esc(p.good)}　板幅はそのまま、横引きのみ</div>
-      ${p.ok?"":`<div class="warnbox ng" style="display:block">入らない板：${esc(p.unplaced.join("、"))}<br>→ 数を減らすか、3 木取り図 で材料を足そう</div>`}
+      <div class="hint">${esc(p.good)}　板幅はそのまま、横びきのみ</div>
+      ${p.ok?"":`<div class="warnbox ng" style="display:block">入らない板：${esc(p.unplaced.join("、"))}<br>→ ${p.more?`幅 ${fmt(p.more.w)}mm の材料があと${p.more.k}枚あれば作れます。<br><button class="btn" data-more="${i}" style="margin-top:var(--s2)">幅 ${fmt(p.more.w)}mm の材料を${p.more.k}枚ふやす</button>`:"数を減らすか、3 木取り図 で材料を足そう"}</div>`}
       ${p.warn.map(w=>`<div class="warnbox" style="display:block">${esc(w)}</div>`).join("")}
       <details><summary>どうしてこの大きさ？</summary><ul>${p.why.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></details>
-      <button class="btn ${i===best?"primary":""} wide" data-use="${i}">案${"ABC"[i]}で板を作る</button></div>`).join("");
+      <button class="btn ${i===best?"primary":""} wide" data-use="${i}" ${p.ok?"":"disabled"}>${p.ok?`案${"ABC"[i]}で板を作る`:"材料をふやすと作れます"}</button></div>`).join("");
   box.querySelectorAll("canvas").forEach(cv=>{
     const p=kmLast[+cv.dataset.i]; const ctx=cv.getContext("2d");
     ctx.setTransform(2,0,0,2,0,0); ctx.fillStyle="#fff"; ctx.fillRect(0,0,300,150);
     const saved=state.boards; state.boards=p.boards; try{ drawIsoIn(ctx,6,6,288,138,""); } finally { state.boards=saved; }
   });
   box.querySelectorAll("[data-use]").forEach(b=>b.addEventListener("click",()=>kmApply(kmLast[+b.dataset.use])));
+  box.querySelectorAll("[data-more]").forEach(b=>b.addEventListener("click",()=>{ const m=kmLast[+b.dataset.more].more; const st=state.stock[m.i]; if(!st) return;
+    st.count=Math.min(20,st.count+m.k); saveLS(); refreshStockTable(); kmStockChanged(); kmRender(); toast(`幅 ${fmt(m.w)}mm の材料を ${st.count}枚にしました（木取り図で変えられます）`); }));
   if($("kmUseMax")) $("kmUseMax").addEventListener("click", ()=>{ state.km.items.forEach((it,k)=>{ it.c=maxC[k]; }); refreshKmUI(); saveLS(); kmRender(); toast("しまう物の数をへらして、案をつくりなおしました"); });
 }
 function kmFold(p){
@@ -1952,7 +1974,7 @@ for(let a=0;a<3;a++){
   $("szN"+a).addEventListener("change", ()=>{
     const v=parseFloat($("szN"+a).value), r=szRanges[a]; if(!r) return;
     if(!isFinite(v)){ $("szN"+a).value=r.E; return; }
-    if(v>r.hi || v<r.lo) toast(`横引きで作れる範囲（${r.lo}〜${r.hi}mm）に合わせました`);
+    if(v>r.hi || v<r.lo) toast(`横びきで作れる範囲（${r.lo}〜${r.hi}mm）に合わせました`);
     applySize(a, v, false);
   });
   $("szM"+a).addEventListener("click", ()=>{ const r=szRanges[a]; if(!r) return; applySize(a, r.hi, false); toast(`材料で作れる最大の ${r.hi}mm にしました`); });
@@ -2014,10 +2036,16 @@ function selBoard(){ return state.boards.find(b=>b.id===state.sel) || null; }
 
 const ED_NAMES = {sx:"幅", sy:"高さ", sz:"奥行き", x:"左右の位置", y:"上下の位置", z:"前後の位置"};
 const sizeKeys=["sx","sy","sz"];
+function shortStock(b){
+  for(const s of [...state.stock].filter(s=>s.count>0).sort((x,y)=>x.w-y.w)){ const a=stockAxes(b,s,true); if(a?.short) return {s,a}; }
+  return null;
+}
 function editAxes(b){
   if(grainAxes.has(b.id)) return grainAxes.get(b.id);
   const s=stockFor(b);
   if(s) return stockAxes(b,s);
+  const sh=shortStock(b);
+  if(sh) return sh.a;
   const t=thicknessAxis(b), sides=[0,1,2].filter(a=>a!==t).sort((i,j)=>b[sizeKeys[i]]-b[sizeKeys[j]]);
   return {t,w:sides[0],l:sides[1]};
 }
@@ -2025,15 +2053,18 @@ function tryBoardChange(b,changes){
   const next={...b,...changes};
   const before=computeCutting(),after=computeCutting(state.boards.map(v=>v===b?next:v));
   if(!stockFor(next) || after.unplaced.length>before.unplaced.length || (!after.placedIds.has(b.id) && before.placedIds.has(b.id))){
-    toast("材料の幅や残りの長さに合いません。元の寸法に戻しました");refreshEditor();return;
+    const sh=!stockFor(next) && shortStock(next);
+    toast(sh ? `木目が短すぎる板になります。${ED_NAMES[sizeKeys[sh.a.l]]}を ${fmt(sh.s.w/2)}mm 以上にしよう` : "材料の幅や残りの長さに合いません。元の寸法に戻しました");refreshEditor();return false;
   }
   pushUndo(); Object.assign(b,changes);
   if(b.hole) clampHole(b);
   updateAll();
+  return true;
 }
 $("edStock").addEventListener("change",()=>{
   const b=selBoard(),s=state.stock[+$("edStock").value]; if(!b||!s?.count) return;
-  const a=editAxes(b); tryBoardChange(b,{[sizeKeys[a.t]]:s.t,[sizeKeys[a.w]]:s.w});
+  const a=editAxes(b), oldW=b[sizeKeys[a.w]];
+  if(tryBoardChange(b,{[sizeKeys[a.t]]:s.t,[sizeKeys[a.w]]:s.w}) && !sameMM(oldW,s.w)) toast(`板の${ED_NAMES[sizeKeys[a.w]]}を ${fmt(oldW)}mm → ${fmt(s.w)}mm に変えました。となりの板と重ならないか確かめよう`);
 });
 function bindEd(id, key){
   if(sizeKeys.includes(key)){
@@ -3318,7 +3349,7 @@ $("viewSel").addEventListener("change", ()=>{
 });
 
 /* ================= 木取り図 ================= */
-// 横引き専用。厚さと板幅を固定し、材料の長さ方向だけを割り付ける。
+// 横びき専用。厚さと板幅を固定し、材料の長さ方向だけを割り付ける。
 const sameMM=(a,b)=>Math.abs(a-b)<1e-6;
 function stockAxes(b,s,allowShort){
   const sizes=[b.sx,b.sy,b.sz], t=thicknessAxis(b);
@@ -3342,15 +3373,15 @@ function computeCutting(boards=state.boards){
   const parts=boards.map((b,no)=>{
     const [t,w,l]=[b.sx,b.sy,b.sz].sort((a,b)=>a-b);
     const options=[], widths=new Set();
-    let match=false, short=false, shortLen=0;
+    let match=false, short=false, shortLen=0, shortW=0;
     insts.forEach((s,i)=>{
       const a=stockAxes(b,s,true);
       if(!a) return;
-      if(a.short){ short=true; shortLen=a.len; return; }
+      if(a.short){ short=true; shortLen=a.len; shortW=s.w; return; }
       match=true; widths.add(s.w);
       if(a.len<=s.len+1e-6) options.push({i,len:a.len});
     });
-    return {id:b.id,name:b.name,no,t,w,l,color:boardColor(b),options,match,short,shortLen,widths:[...widths]};
+    return {id:b.id,name:b.name,no,t,w,l,color:boardColor(b),options,match,short,shortLen,shortW,widths:[...widths]};
   });
   // 同じ寸法の材料の対称な探索を省き、最初の並べ方で収まらないときだけ割り付けを戻して試す。
   const order=parts.filter(p=>p.options.length).sort((a,b)=>a.options.length-b.options.length || b.l-a.l || b.w-a.w);
@@ -3390,13 +3421,14 @@ function computeCutting(boards=state.boards){
   return {insts,unplaced,parts,placedIds,rip};
 }
 function cutIssue(p){
-  if(!p.match) return p.short ? `木目が短すぎます（長さ ${fmt(p.shortLen)}mm。材料の幅の半分以上の長さにしよう）` : "材料の厚さ・幅と合いません";
+  if(!p.match) return p.short ? `木目が短すぎます（長さ ${fmt(p.shortLen)}mm → ${fmt(p.shortW/2)}mm 以上にしよう）`
+    : state.stock.some(s=>s.count>0 && sameMM(s.t,p.t)) ? "材料の幅と合いません（縦びきが要ります）" : "材料の厚さと合いません";
   if(!p.options.length) return "材料より長いです";
   return `幅 ${p.widths.map(fmt).join("・")}mm の材料が足りません（材料の枚数をふやそう）`;
 }
 function cutSummary(res){
   const bad=res.unplaced.filter(p=>!p.match).length, short=res.unplaced.filter(p=>!p.match&&p.short).length;
-  return short ? `木目が短い板があります（${short}枚）` : bad ? `板幅・厚さを見直そう（${bad}枚）` : res.unplaced.length ? `材料が足りません（${res.unplaced.length}枚）` : "横引きだけで木取りできます";
+  return short ? `木目が短い板があります（${short}枚）` : bad ? `縦びきが要る板・合わない板があります（${bad}枚）` : res.unplaced.length ? `材料が足りません（${res.unplaced.length}枚）` : "横びきだけで木取りできます";
 }
 
 // 材料ごとの木取り図を描く。list＝描く材料、footer＝木目の説明を入れるか
@@ -3869,10 +3901,10 @@ function refreshWarns(){
   const badge=$("cutBadge");
   badge.hidden=!state.boards.length;
   badge.classList.toggle("alert",!!(res.unplaced.length||over.length));
-  badge.textContent=res.unplaced.length?cutSummary(res):over.length?"板の重なりを確認":"横引きだけで木取りOK";
+  badge.textContent=res.unplaced.length?cutSummary(res):over.length?"板の重なりを確認":"横びきだけで木取りOK";
   badge.dataset.goto=over.length&&!res.unplaced.length?"design":"cut";
   $("stockText").textContent=`幅 ${kmStockInfo().widths.join("・")||"未設定"} mm の板を使います。`;
-  $("stockText").append(document.createElement("br"),"板の幅を変えず、横引きで長さを決めよう。");
+  $("stockText").append(document.createElement("br"),"板の幅を変えず、横びきで長さを決めよう。");
   const wc=$("warnCut");
   if(res.unplaced.length && state.boards.length){
     wc.style.display="block";
@@ -3911,7 +3943,8 @@ function refreshEditor(){
   $("edStock").innerHTML=(material?"":'<option value="" disabled>材料を選ぼう</option>')+$("addStock").innerHTML;
   $("edStock").value=material?state.stock.indexOf(material):"";
   ["edSX","edSY","edSZ"].forEach((id,i)=>$(id).disabled=i!==a.l);
-  $("edHint").textContent=material?`${ED_NAMES[sizeKeys[a.l]]}の方向が、切って変えられる長さです。`:"この板は材料と合いません。使う板を選び直そう。";
+  $("edHint").textContent=a.short ? `木目が短すぎて割れやすい板です。${ED_NAMES[sizeKeys[a.l]]}を ${fmt(b[sizeKeys[a.w]]/2)}mm 以上にしよう。`
+    : material?`${ED_NAMES[sizeKeys[a.l]]}の方向が、切って変えられる長さです。`:"この板は材料の幅と合いません（縦びきが要ります）。使う板を選び直そう。";
   refreshCornerUI(b);
   refreshHoleUI(b);
   if(b.id!==lastEditorSel) $("decoBox").open = !!((b.r && b.rc && b.rc.some(Boolean)) || b.hole);
