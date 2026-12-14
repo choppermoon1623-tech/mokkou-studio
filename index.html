@@ -137,7 +137,7 @@ label.check{display:inline-flex; align-items:center; gap:var(--s2); min-height:v
 .km-item .dims{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--s2); margin-top:var(--s2);}
 .km-item label{font-size:var(--fs-xs);}
 #kmResult{margin-top:var(--s3);}
-.km-card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:var(--s3); margin-bottom:var(--s3); box-shadow:var(--shadow);}
+.km-card{scroll-margin-top:76px; background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:var(--s3); margin-bottom:var(--s3); box-shadow:var(--shadow);}
 .km-card.ng{border-color:var(--ng);}
 .km-card.best{border:2px solid var(--accent); position:relative;}
 .km-best{display:inline-block; font-size:var(--fs-xs); font-weight:700; color:var(--accent-ink); background:var(--accent); border:1px solid var(--accent); border-radius:var(--r-pill); padding:2px var(--s2);}
@@ -1410,7 +1410,8 @@ function kmMoreStock(p){
 // 材料が変わったら、出ている案（まだ選んでいないもの）は作りなおしてもらう
 function kmStockChanged(){ kmClear(); setupStockChoices(); refreshSizeUI(); refreshEditor(); draw3D(); }
 function kmClear(){ $("kmResult").innerHTML=""; $("kmGo").classList.add("primary"); $("kmGo").textContent="設計案をつくる"; }
-function kmRender(){
+// pin＝「材料をふやす」を押した案。材料がふえて作れるようになったら、同じ形のまま案Aに置く
+function kmRender(pin){
   const box=$("kmResult");
   const items=state.km.items, errs=[];
   const FN={c:["数","1〜99の数を入れよう"], w:["よこ","1mm以上の長さを入れよう"], l:["たて","1mm以上の長さを入れよう"], t:["厚さ","1mm以上の長さを入れよう"]};
@@ -1426,6 +1427,11 @@ function kmRender(){
     return;
   }
   kmLast=kmProposals().filter(p=>p.ok || (!p.invalid && (p.more=kmMoreStock(p))));
+  if(pin){
+    const key=JSON.stringify(pin.boards);
+    kmEval(pin, kmStockInfo());
+    if(pin.ok){ pin.more=null; kmLast=[pin, ...kmLast.filter(q=>JSON.stringify(q.boards)!==key)].slice(0,3); }
+  }
   if(!kmStockInfo().maxW){ box.innerHTML='<div class="err-summary" role="alert">材料がありません。木取り図で使う材料を登録しよう。</div>'; return; }
   const si=kmStockInfo();
   const best=kmLast.findIndex(p=>p.ok);
@@ -1456,8 +1462,11 @@ function kmRender(){
     const saved=state.boards; state.boards=p.boards; try{ drawIsoIn(ctx,6,6,288,138,""); } finally { state.boards=saved; }
   });
   box.querySelectorAll("[data-use]").forEach(b=>b.addEventListener("click",()=>kmApply(kmLast[+b.dataset.use])));
-  box.querySelectorAll("[data-more]").forEach(b=>b.addEventListener("click",()=>{ const m=kmLast[+b.dataset.more].more; const st=state.stock[m.i]; if(!st) return;
-    st.count=Math.min(20,st.count+m.k); saveLS(); refreshStockTable(); kmStockChanged(); kmRender(); toast(`幅 ${fmt(m.w)}mm の材料を ${st.count}枚にしました（木取り図で変えられます）`); }));
+  box.querySelectorAll("[data-more]").forEach(b=>b.addEventListener("click",()=>{ const pressed=kmLast[+b.dataset.more], m=pressed.more; const st=state.stock[m.i]; if(!st) return;
+    st.count=Math.min(20,st.count+m.k); saveLS(); refreshStockTable(); kmStockChanged(); kmRender(pressed);
+    const i=kmLast.indexOf(pressed), card=$("kmResult").querySelectorAll(".km-card")[Math.max(0,i)];
+    if(card){ card.scrollIntoView({block:"start"}); card.querySelector("[data-use]:not([disabled])")?.focus({preventScroll:true}); }
+    toast(`幅 ${fmt(m.w)}mm の材料を ${st.count}枚にしました。`+(i>=0&&pressed.ok?`案${"ABC"[i]}「${pressed.title}」が作れます`:"案を作り直しました")); }));
   if($("kmUseMax")) $("kmUseMax").addEventListener("click", ()=>{ state.km.items.forEach((it,k)=>{ it.c=maxC[k]; }); refreshKmUI(); saveLS(); kmRender(); toast("しまう物の数をへらして、案をつくりなおしました"); });
 }
 function kmFold(p){
