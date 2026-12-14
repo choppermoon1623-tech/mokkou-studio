@@ -403,6 +403,22 @@ nav.tabs{gap:2px}nav.tabs button{flex:auto;padding:0 4px;gap:1px;justify-content
 .brand h1{font-size:14px}.actions{gap:2px!important}nav.tabs button b{display:none}
 #sidebar{padding:0 10px 24px}#stepNav button{font-size:13px}
 }
+/* 収納チェックの吹き出しは3Dの作業台にだけ重ねる。 */
+#fitNotes{position:absolute;top:0;left:0;z-index:1;display:grid;gap:6px;overflow:auto;overscroll-behavior:contain;
+  max-width:min(228px,46%);border-radius:12px;box-shadow:0 3px 12px #4619141c;scrollbar-width:thin}
+.fit-note{font:inherit;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:9px;
+  background:#fff;border:1.5px solid #c64b40;border-left:5px solid #c64b40;border-radius:12px;
+  padding:8px 12px 8px 11px;cursor:pointer;text-align:left;line-height:1.35;color:var(--ink)}
+.fit-note strong{overflow-wrap:anywhere;font-size:15px}
+.fit-note span{grid-column:1;color:#aa2a22;font-size:14px;font-weight:700}
+.fit-note::after{content:"›";grid-area:1/2/3/3;color:#ad342d;font:24px/1 Arial}
+.fit-note:hover,.fit-note:focus-visible{background:#fff3ef;outline-offset:-3px}
+.fit-it:focus{outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:940px){
+ #fitNotes{max-width:min(170px,46%)}
+ .fit-note{padding:6px 8px;column-gap:4px}
+ .fit-note strong,.fit-note span{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -603,6 +619,7 @@ nav.tabs{gap:2px}nav.tabs button{flex:auto;padding:0 4px;gap:1px;justify-content
   <section id="viewport" aria-label="3Dの作業台">
     <div id="stage">
       <canvas id="c3d" aria-label="3Dの組み立て図。ドラッグで回す、板をタップで選ぶ"></canvas>
+      <div id="fitNotes" hidden aria-live="polite" aria-label="入らない物"></div>
       <div class="ov seg" id="viewSeg" role="group" aria-label="見る向き">
         <button data-view="iso" class="on">ななめ</button>
         <button data-view="front">正面</button>
@@ -1507,7 +1524,7 @@ function fitSize(it){ const o=FIT_ORI[it.ori]; return o.d.map(k=>it[k]); }
 // 1こずつの箱（板と同じ形のデータ。_fit が色）。it.pos＝1こずつの場所、it.ust＝そのこの状態（in 中／top 天板の上／none 入らない）
 function fitUnitBoxes(it){
   const [sx,sy,sz]=fitSize(it), st=fitUnitStates(it);
-  return (it.pos||[]).map((q,i)=>({id:`fit${it.id}_${i}`, name:it.n, x:q[0], y:q[1], z:q[2], sx, sy, sz, r:0, rc:[0,0,0,0], _fit:it.color, _ng:st[i]!=="in"&&st[i]!=="top", _top:st[i]==="top"}));
+  return (it.pos||[]).map((q,i)=>({id:`fit${it.id}_${i}`, name:it.n, x:q[0], y:q[1], z:q[2], sx, sy, sz, r:0, rc:[0,0,0,0], _fit:it.color, _item:it.id, _ng:st[i]!=="in"&&st[i]!=="top", _top:st[i]==="top"}));
 }
 function fitBoxes(){ return state.boards.length ? fitItems.flatMap(fitUnitBoxes) : []; }
 const boxOf=b=>({mn:[b.x,b.y,b.z], mx:[b.x+b.sx,b.y+b.sy,b.z+b.sz]});
@@ -1728,7 +1745,8 @@ $("fitAdd").addEventListener("click", ()=>{
   const it={id:fitSeq++, k, n:d.n, w:d.w, l:d.l, t:d.t, c, ori: tate ? 0 : 2, stack:false, auto:true, pos:[], ust:[], color:FIT_COLORS[(fitSeq-2)%FIT_COLORS.length]};
   const turned=fitPlace(it, true); fitItems.push(it); fitSave(); refreshFit();
   const st=fitStatus(it);
-  toast(`${it.n}を入れました。`+(st.cls==="ok"?"下に「すき間」が出ます":st.cls==="warn"?"△ の説明を見よう":"入らないこは赤くなります")+(turned?`（向きを「${FIT_ORI[it.ori].n}」にしました）`:""));
+  if(st.cls==="ng"){ toast(`${it.n}の赤い吹き出しを押すと、向きや位置を変えられます`); return; }
+  toast(`${it.n}を入れました。`+(st.cls==="ok"?"下に「すき間」が出ます":"△ の説明を見よう")+(turned?`（向きを「${FIT_ORI[it.ori].n}」にしました）`:""));
 });
 const fitUndo=[];
 $("fitList").addEventListener("click", e=>{
@@ -1760,11 +1778,14 @@ function refitAll(){
   for(const it of auto){ it.pending=false; fitPlace(it, false); }
 }
 // 板が変わったら、自動で置いた物は置き直す
-let fitLastSig="";
+let fitLastSig="", failedFitKey="";
 const _refreshFit=refreshFit;
 refreshFit = function(){
   const sig=state.boards.map(b=>[b.x,b.y,b.z,b.sx,b.sy,b.sz].join(",")).join(";");
   if(sig!==fitLastSig){ fitLastSig=sig; refitAll(); }
+  // 入らなかった物が増減した時だけ視野を調整。ドラッグ中にカメラを戻さない。
+  const failed=fitItems.filter(it=>it.auto && it.ust.includes("none")).map(it=>[it.id,it.ori,...fitSize(it)]).join("|");
+  if(failed!==failedFitKey){ failedFitKey=failed; if(!drag && !szBase) fitView(); }
   _refreshFit();
 };
 fitLoad();
@@ -2256,6 +2277,14 @@ $("btnDown").addEventListener("click", ()=>nudgeY(-5));
 
 function fitView(){
   const {min,max} = bbox();
+  // 同じ物が大量に入らない場合、代表の1個を画角に含める。図面や作品寸法は変えない。
+  if(state.boards.length && explode<=0.005){
+    for(const it of fitItems){
+      const q=it.auto && it.pos[it.ust.indexOf("none")]; if(!q) continue;
+      const size=fitSize(it);
+      for(let k=0;k<3;k++){min[k]=Math.min(min[k],q[k]);max[k]=Math.max(max[k],q[k]+size[k]);}
+    }
+  }
   if(explode>0){   // 分解しているときは、ばらした板まで入るように
     const offs=explodeOffsets();
     for(const b of state.boards){ const o=offs.get(b.id); for(let a=0;a<3;a++){ const p=[b.x,b.y,b.z][a]+o[a], q=p+[b.sx,b.sy,b.sz][a]; min[a]=Math.min(min[a],p); max[a]=Math.max(max[a],q); } }
@@ -2553,6 +2582,70 @@ function paintGrain(ctx,fa,proj){
   }
   ctx.restore();
 }
+// 赤い物の投影範囲に引き出し線を結び、同一項目の不足数をまとめて表示する。
+const notes=$("fitNotes");
+notes.addEventListener("click",e=>{
+  const btn=e.target.closest("[data-item]"); if(!btn) return;
+  const row=$("fitList").querySelector(`[data-f="${btn.dataset.item}"]`); if(!row) return;
+  $("fitBox").open=true;
+  row.tabIndex=-1;row.focus({preventScroll:true});row.scrollIntoView({block:"center"});
+});
+notes.addEventListener("scroll",()=>requestAnimationFrame(draw3D),{passive:true});
+function drawFitNotes(ctx,boxes,bounds,w,h){
+  const groups=new Map();
+  for(const b of boxes){
+    if(!b._ng) continue;
+    if(!groups.has(b._item)) groups.set(b._item,{id:b._item,name:b.name,count:0});
+    const item=groups.get(b._item); item.count++;
+    const r=bounds.get(b.id);
+    if(!r || item.point || r[2]<0 || r[3]<0 || r[0]>w || r[1]>h) continue;
+    item.point=[(Math.max(0,r[0])+Math.min(w,r[2]))/2,(Math.max(0,r[1])+Math.min(h,r[3]))/2];
+    item.edges=[r[0],r[2]];
+  }
+  const list=[...groups.values()].sort((a,b)=>(a.point?.[1]??h)-(b.point?.[1]??h));
+  if(!list.length){
+    if(!notes.hidden){notes.hidden=true;notes.replaceChildren();notes.dataset.key="";}
+    return;
+  }
+  const key=JSON.stringify(list.map(o=>[o.id,o.name,o.count]));
+  if(notes.dataset.key!==key){
+    notes.dataset.key=key;
+    notes.replaceChildren(...list.map(o=>{
+      const btn=document.createElement("button"), name=document.createElement("strong"), msg=document.createElement("span");
+      btn.className="fit-note";btn.dataset.item=o.id;
+      name.textContent=o.name;
+      msg.textContent=(o.count>1?o.count+"こ":"")+"入りません";
+      btn.title="向きや位置を確認する";
+      btn.append(name,msg);return btn;
+    }));
+  }
+  notes.hidden=false;
+  const top=Math.min(74,Math.max(4,h-110)), bottom=h<200?6:56;
+  notes.style.maxHeight=Math.max(44,h-top-bottom)+"px";
+  const bw=notes.offsetWidth,bh=notes.offsetHeight;
+  const visible=list.filter(o=>o.point);
+  const mean=k=>visible.reduce((sum,o)=>sum+o.point[k],0)/visible.length;
+  const px=visible.length?mean(0):w/2,py=visible.length?mean(1):top;
+  const right=px<=w/2, gap=Math.max(58,w*.11);
+  const x=right ? Math.min(w-bw-10,Math.max(px+gap,...visible.map(o=>o.edges[1]+16)))
+                : Math.max(10,Math.min(px-gap,...visible.map(o=>o.edges[0]-16))-bw);
+  const y=clamp(py-bh/2,top,h-bottom-bh);
+  notes.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;
+  const scroll=notes.scrollTop;
+  ctx.save();
+  list.forEach((o,i)=>{
+    if(!o.point) return;
+    const btn=notes.children[i],cy=btn.offsetTop+btn.offsetHeight/2-scroll;
+    if(cy<0 || cy>bh) return;
+    const [ax,ay]=o.point;
+    ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(right?x:x+bw,y+cy);
+    ctx.lineWidth=4;ctx.strokeStyle="#ffffffed";ctx.stroke();
+    ctx.lineWidth=1.8;ctx.strokeStyle="#b73730";ctx.stroke();
+    ctx.beginPath();ctx.arc(ax,ay,4.5,0,Math.PI*2);ctx.fillStyle="#b73730";ctx.fill();
+    ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
+  });
+  ctx.restore();
+}
 function draw3D(){
   const dpr = window.devicePixelRatio||1;
   const w = c3.clientWidth, h = c3.clientHeight;
@@ -2689,6 +2782,7 @@ function draw3D(){
       ctx.stroke();
     }
   }
+  drawFitNotes(ctx,drawB,bbs,w,h);
   // 全体寸法
   if(state.boards.length){
     const nailTxt = showNails && nails.length ? `　くぎ ${nailSummary(nails)}` : "";
