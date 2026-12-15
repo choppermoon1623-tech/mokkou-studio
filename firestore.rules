@@ -1,0 +1,114 @@
+rules_version = '2';
+
+// ============================================================
+// 木工設計スタジオ 専用プロジェクト（mokkou-studio / asia-northeast1）のルール
+//   先生 … Googleログイン。自分が作った受付と、その中の提出・評価を全部さわれる。
+//   生徒 … 匿名ログイン。受付コードを知っていれば受付の情報を1件だけ読めて、
+//          自分が出した作品だけを読み書きできる。他人の作品は読めない。
+//          先生の観点別評価（evals）は生徒からは一切読めない。返すのはコメントだけ。
+// 受付コードそのものが合言葉なので、コードは口頭・黒板・Classroomでだけ配ること。
+// ルールを変えたら：firebase deploy --only firestore:rules
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn(){ return request.auth != null; }
+    function isGoogle(){ return signedIn() && request.auth.token.firebase.sign_in_provider == "google.com"; }
+    function room(code){ return get(/databases/$(database)/documents/mokkou/$(code)).data; }
+
+    // ---------- 受付 ----------
+    match /mokkou/{code} {
+      // get … コードを知っている生徒が「その受付があるか・開いているか」を見るため
+      allow get: if signedIn();
+      // list … 先生が自分の受付一覧を引くときだけ（where ownerUid == 自分）
+      allow list: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      allow create: if isGoogle()
+                    && request.resource.data.ownerUid == request.auth.uid
+                    && request.resource.data.keys().hasOnly(["v","ownerUid","title","open","createdAt","updatedAt"])
+                    && request.resource.data.title is string
+                    && request.resource.data.title.size() <= 60
+                    && request.resource.data.open is bool;
+
+      allow update: if isGoogle()
+                    && resource.data.ownerUid == request.auth.uid
+                    && request.resource.data.ownerUid == resource.data.ownerUid
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["title","open","updatedAt"])
+                    && request.resource.data.title is string
+                    && request.resource.data.title.size() <= 60;
+
+      allow delete: if isGoogle() && resource.data.ownerUid == request.auth.uid;
+
+      // ---------- 提出された作品（生徒も読める） ----------
+      match /works/{wid} {
+        // 1件読み。まだ無い作品を確かめる get も通す（無いことが分かるだけ）。
+        allow get: if signedIn()
+                    && (resource == null
+                        || resource.data.authorUid == request.auth.uid
+                        || resource.data.ownerUid == request.auth.uid);
+
+        // 一覧は「クエリが安全だと証明できるか」で判定される（ルールはフィルタではない）。
+        // 先生用・生徒用を別々の allow 文にし、クエリ側の where と1対1で対応させる。
+        allow list: if signedIn() && resource.data.ownerUid  == request.auth.uid;
+        allow list: if signedIn() && resource.data.authorUid == request.auth.uid;
+
+        // 生徒が出す。受付が開いているときだけ。コメントは空から始まる。
+        allow create: if signedIn()
+                    && request.resource.data.authorUid == request.auth.uid
+                    && request.resource.data.ownerUid == room(code).ownerUid
+                    && room(code).open == true
+                    && request.resource.data.keys().hasOnly(
+                         ["v","ownerUid","authorUid","nen","kumi","ban","name","workName",
+                          "data","count","status","comment","commentAt","submittedAt"])
+                    && request.resource.data.status == "new"
+                    && request.resource.data.comment == ""
+                    && request.resource.data.data is string
+                    && request.resource.data.data.size() <= 400000
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() <= 40
+                    && request.resource.data.workName is string
+                    && request.resource.data.workName.size() <= 60;
+
+        allow update: if signedIn()
+                    && request.resource.data.ownerUid == resource.data.ownerUid
+                    && request.resource.data.authorUid == resource.data.authorUid
+                    && (
+                      // 先生はコメントと状態だけ書ける
+                      (resource.data.ownerUid == request.auth.uid
+                       && request.resource.data.diff(resource.data).affectedKeys()
+                            .hasOnly(["comment","commentAt","status"])
+                       && request.resource.data.comment is string
+                       && request.resource.data.comment.size() <= 2000)
+                      ||
+                      // 生徒は出し直せる（受付が開いているときだけ）。コメントにはさわれない。
+                      (resource.data.authorUid == request.auth.uid
+                       && room(code).open == true
+                       && request.resource.data.status == "new"
+                       && request.resource.data.diff(resource.data).affectedKeys()
+                            .hasOnly(["nen","kumi","ban","name","workName","data","count","status","submittedAt","v"])
+                       && request.resource.data.data is string
+                       && request.resource.data.data.size() <= 400000
+                       && request.resource.data.name is string
+                       && request.resource.data.name.size() <= 40)
+                    );
+
+        allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      }
+
+      // ---------- 先生の評価（先生だけ。生徒は読めない） ----------
+      match /evals/{wid} {
+        allow get, update, delete: if isGoogle() && resource.data.ownerUid == request.auth.uid;
+        allow list: if isGoogle() && resource.data.ownerUid == request.auth.uid;
+        allow create: if isGoogle()
+                    && request.resource.data.ownerUid == request.auth.uid
+                    && room(code).ownerUid == request.auth.uid;
+      }
+    }
+
+    // 上記以外のパスはすべて拒否
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

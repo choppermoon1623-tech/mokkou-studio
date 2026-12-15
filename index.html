@@ -423,6 +423,62 @@ nav.tabs{gap:2px}nav.tabs button{flex:auto;padding:0 4px;gap:1px;justify-content
  .fit-note{padding:6px 8px;column-gap:4px}
  .fit-note strong,.fit-note span{font-size:14px}
 }
+/* ===== 先生に提出（生徒）・先生モード ===== */
+.sub-code{display:flex; gap:var(--s2); align-items:flex-end; flex-wrap:wrap; margin:var(--s2) 0;}
+.sub-code .field{width:12em;}
+#subCode{text-transform:uppercase; letter-spacing:.2em; font-weight:700;}
+.sub-state{margin:var(--s2) 0 0; font-size:var(--fs-sm);}
+.sub-state.ok{color:var(--ok);}
+.sub-comment{background:var(--tip-bg); border:2px solid var(--accent); border-radius:var(--r-sm); padding:var(--s3) var(--s4); margin-top:var(--s3);}
+.sub-comment b{display:block; color:var(--accent-text); margin-bottom:var(--s1);}
+.sub-comment p{white-space:pre-wrap; line-height:var(--lh);}
+.sub-comment .hint{margin-top:var(--s2);}
+.sensei-link{margin:var(--s5) 0 0; text-align:right;}
+.sensei-link a{color:var(--sub); font-size:var(--fs-xs);}
+#senseiTag{background:var(--warn-bg); color:var(--warn); border-radius:var(--r-pill); padding:2px var(--s3); font-size:var(--fs-xs); font-weight:700; white-space:nowrap;}
+
+dialog#tDlg{border:none; border-radius:var(--r); padding:0; width:min(1100px, calc(100% - 24px)); max-height:calc(100% - 24px); margin:auto; box-shadow:var(--shadow-up); color:var(--ink); background:var(--bg);}
+dialog#tDlg::backdrop{background:rgba(30,24,16,.45);}
+.tdlg-head{display:flex; align-items:center; gap:var(--s3); background:var(--card); border-bottom:1px solid var(--line); padding:var(--s2) var(--s4); position:sticky; top:0; z-index:1;}
+.tdlg-head h2{font-family:var(--f-head); font-size:var(--fs-lg); flex:1;}
+.tdlg-body{padding:var(--s4) var(--s5) var(--s5);}
+.troom{display:grid; grid-template-columns:auto 1fr; gap:var(--s2) var(--s4); align-items:center; margin:var(--s2) 0;}
+.troom .code{font-size:32px; font-weight:700; letter-spacing:.18em; font-family:ui-monospace,Consolas,monospace; color:var(--accent-text);}
+.troom .url{font-size:var(--fs-xs); color:var(--sub); word-break:break-all;}
+.tpill{display:inline-block; border-radius:var(--r-pill); padding:1px var(--s2); font-size:var(--fs-xs); font-weight:700; white-space:nowrap;}
+.tpill.open{background:var(--ok-bg); color:var(--ok);}
+.tpill.closed{background:var(--soft2); color:var(--sub);}
+.tpill.new{background:var(--warn-bg); color:var(--warn);}
+.tpill.re{background:var(--ng-bg2); color:var(--ng-ink);}
+.tpill.done{background:var(--ok-bg); color:var(--ok);}
+.ttable-wrap{overflow:auto; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--card); margin-top:var(--s3);}
+table.ttable{border-collapse:collapse; width:100%; font-size:var(--fs-sm);}
+.ttable th,.ttable td{padding:var(--s2) var(--s2); border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; white-space:nowrap;}
+.ttable th{background:var(--soft); font-size:var(--fs-xs); color:var(--sub); position:sticky; top:0;}
+.ttable td.wn{white-space:normal; min-width:8em;}
+.ttable td.abc{text-align:center; font-weight:700; width:2.6em;}
+.ttable tr.cur td{background:var(--accent-bg);}
+.ttable .btn{min-height:36px; padding:0 var(--s3);}
+.tempty{padding:var(--s5); text-align:center; color:var(--sub);}
+
+#tDock{position:fixed; right:12px; bottom:12px; width:380px; max-width:calc(100% - 24px); max-height:calc(100% - 140px); overflow:auto; background:var(--card); border:2px solid var(--accent); border-radius:var(--r); box-shadow:var(--shadow-up); z-index:40;}
+#tDock .dk-head{display:flex; align-items:center; gap:var(--s2); padding:var(--s2) var(--s3); background:var(--accent-bg); position:sticky; top:0;}
+#tDock .dk-head b{flex:1; font-size:var(--fs-sm); line-height:1.4;}
+#tDock .dk-head .btn{min-height:36px; padding:0 var(--s2);}
+#tDock .dk-body{padding:var(--s2) var(--s3) var(--s3);}
+#tDock.min .dk-body{display:none;}
+.dk-who{font-weight:700;}
+.dk-meta{font-size:var(--fs-xs); color:var(--sub);}
+.kanten{margin:var(--s2) 0;}
+.kanten > div{display:flex; align-items:center; justify-content:space-between; gap:var(--s2); margin:var(--s1) 0;}
+.kanten span{font-size:var(--fs-sm);}
+.kanten .seg button{min-width:40px; padding:0 var(--s2); font-weight:700;}
+#tDock textarea{font:inherit; font-size:var(--fs-sm); width:100%; min-height:64px; padding:var(--s1) var(--s2); border:1px solid var(--line2); border-radius:var(--r-sm); background:var(--card); color:var(--ink); resize:vertical;}
+#tDock .field{margin:var(--s2) 0;}
+#tDock .row{margin:var(--s2) 0 0;}
+#tDock .row .btn{min-height:40px; padding:0 var(--s3);}
+@media (max-width:760px){ #tDock{right:6px; left:6px; width:auto; bottom:6px; max-height:55%;} .tdlg-body{padding:var(--s3);} }
+@media print{ #tDock, dialog#tDlg{display:none !important;} }
 </style>
 </head>
 <body>
@@ -725,6 +781,21 @@ nav.tabs{gap:2px}nav.tabs button{flex:auto;padding:0 4px;gap:1px;justify-content
         <span class="hint">同じパソコン・タブレットを次の人が使うときに。</span>
       </div>
     </div>
+    <div class="card" id="subCard">
+      <h3>先生に提出</h3>
+      <p class="hint card-lead">上の「年・組・番・名前」を入れてから、先生が教える受付コード（6文字）を入れて送ります。直したら、もう一度送れば上書きされます。</p>
+      <div class="sub-code">
+        <div class="field"><label for="subCode">受付コード</label><input type="text" id="subCode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例：AB3CDE"></div>
+        <button class="btn primary" id="btnSubmit">先生に提出する</button>
+      </div>
+      <div class="err-summary" id="subErr" role="alert" hidden></div>
+      <p class="sub-state" id="subState" role="status"></p>
+      <div class="sub-comment" id="subComment" hidden>
+        <b>先生からのコメント</b>
+        <p id="subCommentText"></p>
+        <p class="hint" id="subCommentWhen"></p>
+      </div>
+    </div>
     <div class="card">
       <h3>3Dプリンタ用 STLファイル</h3>
       <p class="hint card-lead">模型を3Dプリンタで作って、形や大きさを手で確かめられます。</p>
@@ -751,10 +822,84 @@ nav.tabs{gap:2px}nav.tabs button{flex:auto;padding:0 4px;gap:1px;justify-content
       <div class="err-summary" id="loadErr" role="alert" hidden></div>
       <p class="hint">このブラウザにも自動で保存されます。別のパソコンに移すときや提出するときはファイルに保存しましょう。</p>
     </div>
+    <p class="sensei-link" id="senseiLink"><a href="?sensei">先生用：提出された作品を見て評価する</a></p>
   </div>
 </div>
 
 </main>
+
+<!-- ============ 先生モード（?sensei のときだけ使う） ============ -->
+<dialog id="tDlg" aria-labelledby="tDlgTitle">
+  <div class="tdlg-head">
+    <h2 id="tDlgTitle">提出された作品（先生用）</h2>
+    <span id="tUser" class="hint"></span>
+    <button class="btn" id="tLogout" hidden>ログアウト</button>
+    <button class="btn" id="tClose">閉じる</button>
+  </div>
+  <div class="tdlg-body">
+    <div id="tLogin">
+      <p style="margin:var(--s3) 0">生徒が提出した作品を見て評価するには、先生のGoogleアカウントでログインします。</p>
+      <button class="btn primary" id="tBtnLogin">Googleでログイン</button>
+      <div class="err-summary" id="tLoginErr" role="alert" hidden></div>
+    </div>
+    <div id="tMain" hidden>
+      <div class="row">
+        <label for="tRoom" class="hint" style="margin:0">受付</label>
+        <select id="tRoom" style="width:auto;min-width:16em"></select>
+        <button class="btn" id="tNewRoom">＋ 新しい受付をつくる</button>
+      </div>
+      <div id="tRoomBox" hidden>
+        <div class="troom">
+          <span class="hint" style="margin:0">受付コード</span>
+          <div><span class="code" id="tCode"></span> <span class="tpill" id="tOpen"></span></div>
+          <span class="hint" style="margin:0">生徒用URL</span>
+          <div class="row" style="margin:0"><span class="url" id="tUrl"></span><button class="btn" id="tCopyUrl">コピー</button></div>
+        </div>
+        <div class="row">
+          <button class="btn" id="tToggleOpen"></button>
+          <button class="btn" id="tCsv">評価をCSVで書き出す</button>
+          <span class="spacer"></span>
+          <button class="btn danger" id="tDelRoom">この受付を消す</button>
+        </div>
+        <p class="hint" id="tCount"></p>
+        <div class="ttable-wrap">
+          <table class="ttable">
+            <thead><tr><th>年組番</th><th>名前</th><th>作品名</th><th>提出</th><th>状態</th><th title="知識・技能">知</th><th title="思考・判断・表現">思</th><th title="主体的に学習に取り組む態度">態</th><th>コメント</th><th></th></tr></thead>
+            <tbody id="tRows"></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="tempty" id="tNoRoom" hidden>「＋ 新しい受付をつくる」で受付コードを作り、生徒に知らせてください。</p>
+      <div class="err-summary" id="tErr" role="alert" hidden></div>
+    </div>
+  </div>
+</dialog>
+
+<aside id="tDock" hidden aria-label="評価">
+  <div class="dk-head">
+    <b id="dkTitle">先生モード</b>
+    <button class="btn" id="dkList">一覧</button>
+    <button class="btn" id="dkMin" aria-expanded="true" title="小さくする">▾</button>
+  </div>
+  <div class="dk-body">
+    <div id="dkEmpty"><p class="hint">「一覧」から作品を開くと、ここで評価できます。</p></div>
+    <div id="dkWork" hidden>
+      <div class="dk-who" id="dkWho"></div>
+      <div class="dk-meta" id="dkMeta"></div>
+      <div class="kanten" id="dkKanten"></div>
+      <div class="field"><label for="dkMemo">先生だけのメモ（生徒には見えません）</label><textarea id="dkMemo" maxlength="1000"></textarea></div>
+      <div class="field"><label for="dkComment">生徒に返すコメント</label><textarea id="dkComment" maxlength="2000" placeholder="例：側板の高さを本に合わせて決めた理由がよく書けています。"></textarea></div>
+      <div class="row">
+        <button class="btn primary" id="dkSaveNext">保存して次へ</button>
+        <button class="btn" id="dkSave">保存</button>
+        <button class="btn" id="dkPrev" title="前の作品">◀</button>
+        <button class="btn" id="dkNext" title="次の作品">▶</button>
+      </div>
+      <p class="hint" id="dkSaved" role="status"></p>
+      <p class="hint">3Dや図面で板を動かしても、生徒の作品は変わりません。<button class="btn danger" id="dkDel" style="min-height:32px;margin-left:var(--s1)">この提出を消す</button></p>
+    </div>
+  </div>
+</aside>
 
 <!-- 印刷用（画面には出ない） -->
 <div id="printSheet" aria-hidden="true">
@@ -777,6 +922,8 @@ nav.tabs{gap:2px}nav.tabs button{flex:auto;padding:0 4px;gap:1px;justify-content
 "use strict";
 /* ================= 状態 ================= */
 const LSKEY = "mokkouStudio_v1";
+/* 先生モード（?sensei）：提出された作品を見て評価する。この端末の作品は読まず、何も自動保存しない */
+const SENSEI = new URLSearchParams(location.search).has("sensei");
 let state = {
   boards: [],           // {id,name,x,y,z,sx,sy,sz,r,rc,hole}
   stock: [
@@ -1741,7 +1888,7 @@ function refreshFit(){
   }).join("") + (fitItems.length>1?`<div class="row" style="margin-top:var(--s2)"><button class="btn" id="fitClear">物を全部消す</button></div>`:"");
   draw3D();
 }
-function fitSave(){ try{ localStorage.setItem("mokkou-fit-v1", JSON.stringify(fitItems.map(fitPlain))); }catch(e){} }
+function fitSave(){ if(SENSEI) return; try{ localStorage.setItem("mokkou-fit-v1", JSON.stringify(fitItems.map(fitPlain))); }catch(e){} }
 function fitPlain(o){ return {k:o.k, n:o.n, w:o.w, l:o.l, t:o.t, c:o.c, ori:o.ori, stack:!!o.stack, auto:!!o.auto, pos:o.pos, ust:o.ust}; }
 function fitSanitize(d){
   if(!Array.isArray(d)) return [];
@@ -1844,7 +1991,7 @@ refreshFit = function(){
   if(failed!==failedFitKey){ failedFitKey=failed; if(!drag && !szBase) fitView(); }
   _refreshFit();
 };
-fitLoad();
+if(!SENSEI) fitLoad();
 
 /* ================= 大きさを変える（のばす・ちぢめる） ================= */
 // 軸 a の全体の大きさを newE にする。板の厚さは変えない。
@@ -3840,6 +3987,19 @@ function applyMeta(d){
   if(d.km) state.km=sanitizeKm(d.km);
   refreshMetaUI();
 }
+/* 保存データ d（boards はサニタイズ済み）を今の作品にする。ファイル読み込みと先生の提出閲覧で共用 */
+function applyDesign(d, boards){
+  state.boards=boards;
+  const st=sanitizeStock(d.stock);
+  if(Array.isArray(d.stock)) state.stock=st;
+  if(typeof d.kerf==="number" && isFinite(d.kerf)) state.kerf=clamp(d.kerf,0,10);
+  applyMeta(d);
+  fitItems = Array.isArray(d.fit) ? fitSanitize(d.fit) : []; fitSeq=fitItems.length+1; fitLastSig=""; fitSave();
+  syncIdSeq();
+  state.sel=null;
+  $("kerf").value=state.kerf; kmClear(); refreshKmUI();
+  refreshStockTable(); fitView(); updateAll();
+}
 $("fileJson").addEventListener("change", e=>{
   const f=e.target.files[0]; if(!f) return;
   const rd=new FileReader();
@@ -3853,16 +4013,7 @@ $("fileJson").addEventListener("change", e=>{
     if(!boards.length){ fail(`「${f.name}」には使える板がありませんでした。木工設計スタジオで保存したファイル（.json）か確かめてください。`); return; }
     if(state.boards.length && !confirm("今の設計を、読み込んだファイルの設計に置きかえます。よいですか？（「元に戻す」で戻せます）")) return;
     pushUndo();
-    state.boards=boards;
-    const st=sanitizeStock(d.stock);
-    if(Array.isArray(d.stock)) state.stock=st;
-    if(typeof d.kerf==="number" && isFinite(d.kerf)) state.kerf=clamp(d.kerf,0,10);
-    applyMeta(d);
-    fitItems = Array.isArray(d.fit) ? fitSanitize(d.fit) : []; fitSeq=fitItems.length+1; fitLastSig=""; fitSave();
-    syncIdSeq();
-    state.sel=null;
-  $("kerf").value=state.kerf; kmClear(); refreshKmUI();
-    refreshStockTable(); fitView(); updateAll();
+    applyDesign(d, boards);
     toast(`読み込みました（板 ${boards.length} 枚）` + (bad?`。こわれていた板・${MAX_BOARDS}枚をこえた板 ${bad} 枚はとばしました`:""));
   };
   rd.readAsText(f);
@@ -4001,6 +4152,7 @@ document.querySelectorAll("[data-goto]").forEach(btn=>btn.addEventListener("clic
 
 let saveTimer=null;
 function persist(){
+  if(SENSEI){ $("saveState").textContent="保存しません"; return; }
   try{
     localStorage.setItem(LSKEY, JSON.stringify({
       boards:state.boards, stock:state.stock, kerf:state.kerf,
@@ -4097,8 +4249,9 @@ function shapeGallery(){
   $("tplKind").value=kind;$("tplKind").dispatchEvent(new Event("change"));
 }
 $("tplKind").addEventListener("change",()=>document.querySelectorAll("[data-shape]").forEach(b=>b.classList.toggle("on",b.dataset.shape===$("tplKind").value)));
-const loadedFromLS = loadLS();
-if(!loadedFromLS){
+const loadedFromLS = SENSEI ? false : loadLS();
+if(SENSEI) state.boards=[];
+else if(!loadedFromLS){
   // キットのブックラックを、初回だけ作例として表示。
   $("tplKind").value="ex_book";
   state.boards=makeTemplate();
@@ -4115,6 +4268,356 @@ refreshStockTable();
 fitView();
 updateAll();
 persist();
+</script>
+<script>
+/* ============================================================
+   先生に提出（生徒）と先生モード（?sensei）
+   Firebase 専用プロジェクト mokkou-studio（東京）。ルールは firestore.rules。
+   ・生徒 … 匿名ログイン。受付コードの受付に作品を出す。自分の作品と先生のコメントだけ読める。
+   ・先生 … Googleログイン。受付を作り、提出を開いて観点別（A/B/C）とメモ・コメントを付ける。
+            観点別とメモは evals（先生だけ）に、返すコメントは works に書く。
+   Firebase は「提出」「先生モード」を使うときだけ読み込む（ふだんの設計はオフラインでも動く）。
+   ★ ルールはフィルタではない。一覧の購読には必ず where(ownerUid|authorUid == 自分) を付ける。
+   ============================================================ */
+const FB_CONFIG = {
+  apiKey: "AIzaSyCQyp26RqXv2d-drxkqEunQhUxMFJcpEV4",
+  authDomain: "mokkou-studio.firebaseapp.com",
+  projectId: "mokkou-studio",
+  storageBucket: "mokkou-studio.firebasestorage.app",
+  messagingSenderId: "56537980450",
+  appId: "1:56537980450:web:58913fc822de2f3a05b47b"
+};
+const FB_V = "https://www.gstatic.com/firebasejs/10.14.1/";
+const QS = new URLSearchParams(location.search);
+// 試験用：手元（localhost）で ?emu を付けたときだけエミュレーターにつなぐ
+const FB_EMU = QS.has("emu") && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const ROOT = "mokkou";
+const CODE_CH = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // I O 0 1 は使わない
+const LS_SUB = "mokkouSubmit_v1";
+const LS_TROOM = "mokkouSenseiRoom_v1";
+const KANTEN = [["k1","知識・技能"],["k2","思考・判断・表現"],["k3","主体的に学習に取り組む態度"]];
+
+let fbP = null;
+function fb(){
+  if(fbP) return fbP;
+  fbP = (async()=>{
+    const [A,Au,F] = await Promise.all([import(FB_V+"firebase-app.js"), import(FB_V+"firebase-auth.js"), import(FB_V+"firebase-firestore.js")]);
+    const app = A.initializeApp(FB_CONFIG);
+    const auth = Au.getAuth(app), db = F.getFirestore(app);
+    if(FB_EMU){ Au.connectAuthEmulator(auth, "http://127.0.0.1:9099", {disableWarnings:true}); F.connectFirestoreEmulator(db, "127.0.0.1", 8080); }
+    await auth.authStateReady();
+    return {Au, F, auth, db};
+  })();
+  fbP.catch(()=>{ fbP = null; });
+  return fbP;
+}
+function fbErr(e){
+  const c = (e && e.code) || "";
+  if(/permission-denied/.test(c)) return "権限がありません（受付が閉じたか、コードがちがうかもしれません）。";
+  if(/unavailable|network/.test(c) || (e && /fetch|import|network/i.test(e.message||""))) return "インターネットにつながりません。つながってから、もう一度ためしてください。";
+  if(/popup-closed|cancelled-popup/.test(c)) return "ログインの画面が閉じられました。";
+  if(/popup-blocked/.test(c)) return "ログインの画面がブロックされました。ポップアップを許可してください。";
+  if(/unauthorized-domain/.test(c)) return "このページの場所は、Firebase の承認済みドメインに入っていません。";
+  if(/operation-not-allowed|configuration-not-found/.test(c)) return "Firebase のログイン方法（Google・匿名）がまだ有効になっていません。";
+  return "うまくいきませんでした（" + (c || (e && e.message) || "不明") + "）。";
+}
+const normCode = s => String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);
+function fmtWhen(ms){
+  if(!ms) return "";
+  const d = new Date(ms), n = new Date(), hm = String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  return d.toDateString()===n.toDateString() ? "今日 "+hm : (d.getMonth()+1)+"/"+d.getDate()+" "+hm;
+}
+function lsJ(k, def){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }catch(e){ return def; } }
+function lsW(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+// 1つの端末をクラスで使い回しても上書きしないよう、作品は「端末の匿名ID＋年組番」ごとに1件
+function workId(uid, st){ return uid + "_" + [st.nen, st.kumi, st.ban].map(x=>String(x||"").trim().replace(/[\/.\s]/g,"")).join("-"); }
+
+/* ================= 生徒：先生に提出 ================= */
+let subMine = [], subUnsub = null, subUid = null, subCodeNow = "";
+function subErr(m){ $("subErr").textContent = m ? "⚠ " + m : ""; $("subErr").hidden = !m; }
+function subRender(){
+  const st = state.student;
+  const w = subUid && subMine.find(x=>x.id===workId(subUid, st));
+  if(!w){ $("subState").textContent = ""; $("subState").className = "sub-state"; $("subComment").hidden = true; return; }
+  $("subState").className = "sub-state ok";
+  $("subState").textContent = `✓ 受付 ${subCodeNow} に提出ずみ（${fmtWhen(w.submittedAt)}・${w.count||1}回目）` + (w.status==="done" ? "　先生が見ました" : "");
+  $("subComment").hidden = !w.comment;
+  $("subCommentText").textContent = w.comment || "";
+  $("subCommentWhen").textContent = w.commentAt ? fmtWhen(w.commentAt) + " に書かれました" + (w.commentAt < w.submittedAt ? "（このあとに出し直した作品は、まだ見てもらっていません）" : "") : "";
+}
+async function subWatch(code){
+  const f = await fb();
+  if(!f.auth.currentUser) return;
+  subUid = f.auth.currentUser.uid; subCodeNow = code;
+  if(subUnsub) subUnsub();
+  subUnsub = f.F.onSnapshot(
+    f.F.query(f.F.collection(f.db, ROOT, code, "works"), f.F.where("authorUid","==",subUid)),
+    snap=>{ subMine = snap.docs.map(d=>Object.assign({id:d.id}, d.data())); subRender(); },
+    ()=>{ subMine = []; subRender(); });
+}
+async function submitWork(){
+  subErr("");
+  const code = normCode($("subCode").value); $("subCode").value = code;
+  const st = state.student;
+  const miss = [["nen","年"],["kumi","組"],["ban","番"],["name","名前"]].filter(([k])=>!String(st[k]||"").trim()).map(x=>x[1]);
+  if(miss.length){ subErr(`「${miss.join("・")}」が入っていません。上の「名前と作品」に入れてください。`); $("st"+{年:"Nen",組:"Kumi",番:"Ban",名前:"Name"}[miss[0]]).focus(); return; }
+  if(code.length!==6){ subErr("受付コードは6文字です。先生に聞いて入れてください。"); $("subCode").focus(); return; }
+  if(!state.boards.length){ subErr("板が1枚もありません。設計してから提出しましょう。"); return; }
+  const data = JSON.stringify(dataForSave());
+  if(data.length > 400000){ subErr("作品のデータが大きすぎて送れません。「作品をファイルに保存」で先生に出してください。"); return; }
+  const btn = $("btnSubmit"); btn.disabled = true; btn.textContent = "送っています…";
+  try{
+    const f = await fb();
+    if(!f.auth.currentUser) await f.Au.signInAnonymously(f.auth);
+    const uid = f.auth.currentUser.uid;
+    const rs = await f.F.getDoc(f.F.doc(f.db, ROOT, code));
+    if(!rs.exists()){ subErr(`受付コード「${code}」の受付が見つかりません。コードを確かめてください。`); return; }
+    const room = rs.data();
+    if(!room.open){ subErr("この受付は閉じています。先生に聞いてください。"); return; }
+    const ref = f.F.doc(f.db, ROOT, code, "works", workId(uid, st));
+    const cur = await f.F.getDoc(ref);
+    const body = {v:1, nen:String(st.nen).slice(0,20), kumi:String(st.kumi).slice(0,20), ban:String(st.ban).slice(0,20),
+      name:String(st.name).slice(0,40), workName:String($("workName").value||"").slice(0,60), data, status:"new", submittedAt:Date.now()};
+    let n;
+    if(cur.exists()){ n = (cur.data().count||1) + 1; await f.F.updateDoc(ref, Object.assign(body, {count:n})); }
+    else { n = 1; await f.F.setDoc(ref, Object.assign(body, {ownerUid:room.ownerUid, authorUid:uid, count:1, comment:"", commentAt:0})); }
+    lsW(LS_SUB, {code});
+    subWatch(code);
+    toast(n===1 ? `「${room.title||"受付"}」に提出しました` : `出し直しました（${n}回目）`);
+  }catch(e){ subErr(fbErr(e)); }
+  finally{ btn.disabled = false; btn.textContent = "先生に提出する"; }
+}
+if(!SENSEI){
+  $("btnSubmit").addEventListener("click", submitWork);
+  $("subCode").addEventListener("input", ()=>{ const v = normCode($("subCode").value); if(v!==$("subCode").value) $("subCode").value = v; });
+  for(const id of ["stNen","stKumi","stBan","stName"]) $(id).addEventListener("input", subRender);
+  $("btnNewWork").addEventListener("click", ()=>setTimeout(subRender, 0));
+  const urlCode = normCode(QS.get("code")), saved = lsJ(LS_SUB, null);
+  if(urlCode.length===6){ $("subCode").value = urlCode; }
+  else if(saved && saved.code) $("subCode").value = saved.code;
+  // 前に提出したことがある端末だけ、コメントが届いていないか見にいく
+  if(saved && saved.code) fb().then(f=>{ if(f.auth.currentUser) subWatch(saved.code); }).catch(()=>{});
+}
+
+/* ================= 先生モード ================= */
+if(SENSEI){
+  $("subCard").hidden = true;
+  $("senseiLink").hidden = true;
+  const tag = document.createElement("span"); tag.id = "senseiTag"; tag.textContent = "先生モード";
+  document.querySelector("header .actions").prepend(tag);
+  document.title = "木工設計スタジオ（先生用）";
+
+  let T = {f:null, uid:null, rooms:[], room:"", works:[], evals:{}, cur:null, dirty:false, un:[]};
+  const dlg = $("tDlg");
+  const tErr = m=>{ $("tErr").textContent = m ? "⚠ " + m : ""; $("tErr").hidden = !m; };
+  const openDlg = ()=>{ if(!dlg.open) dlg.showModal(); };
+  const stopRoomSubs = ()=>{ T.un.forEach(u=>u()); T.un = []; };
+  const sortKey = w=>[w.nen, w.kumi, w.ban].map(x=>String(x||"").padStart(4,"0")).join("|");
+  const sorted = ()=>T.works.slice().sort((a,b)=>sortKey(a).localeCompare(sortKey(b), "ja", {numeric:true}) || (a.submittedAt||0)-(b.submittedAt||0));
+  const whoOf = w=>`${w.nen}年${w.kumi}組${w.ban}番 ${w.name}`;
+  const stOf = w=> w.status==="done" ? ["done","評価ずみ"] : (w.count||1)>1 ? ["re","出し直し"] : ["new","未評価"];
+
+  $("tDock").hidden = false;
+  $("tClose").addEventListener("click", ()=>dlg.close());
+  $("dkList").addEventListener("click", openDlg);
+  $("dkMin").addEventListener("click", ()=>{ const m = $("tDock").classList.toggle("min"); $("dkMin").textContent = m ? "▴" : "▾"; $("dkMin").setAttribute("aria-expanded", String(!m)); });
+
+  async function tStart(){
+    openDlg();
+    try{ T.f = await fb(); }catch(e){ $("tLoginErr").textContent = "⚠ " + fbErr(e); $("tLoginErr").hidden = false; return; }
+    T.f.Au.onAuthStateChanged(T.f.auth, u=>{
+      const isT = u && !u.isAnonymous;
+      $("tLogin").hidden = !!isT; $("tMain").hidden = !isT; $("tLogout").hidden = !isT;
+      $("tUser").textContent = isT ? (u.email || "") : "";
+      stopRoomSubs(); if(T.unRooms){ T.unRooms(); T.unRooms = null; }
+      if(!isT){ T.uid = null; return; }
+      T.uid = u.uid;
+      T.unRooms = T.f.F.onSnapshot(T.f.F.query(T.f.F.collection(T.f.db, ROOT), T.f.F.where("ownerUid","==",T.uid)), snap=>{
+        T.rooms = snap.docs.map(d=>Object.assign({id:d.id}, d.data())).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+        const want = T.room && T.rooms.some(r=>r.id===T.room) ? T.room : (lsJ(LS_TROOM,"") && T.rooms.some(r=>r.id===lsJ(LS_TROOM,"")) ? lsJ(LS_TROOM,"") : (T.rooms[0]||{}).id || "");
+        renderRooms(); if(want!==T.room) selectRoom(want); else renderRoom();
+      }, e=>tErr(fbErr(e)));
+    });
+  }
+  $("tBtnLogin").addEventListener("click", async()=>{
+    $("tLoginErr").hidden = true;
+    try{
+      if(!T.f) T.f = await fb();
+      if(FB_EMU) await T.f.Au.signInWithCredential(T.f.auth, T.f.Au.GoogleAuthProvider.credential(JSON.stringify({sub:QS.get("t")||"teacher1", email:(QS.get("t")||"teacher1")+"@example.com", email_verified:true})));
+      else await T.f.Au.signInWithPopup(T.f.auth, new T.f.Au.GoogleAuthProvider());
+    }catch(e){ $("tLoginErr").textContent = "⚠ " + fbErr(e); $("tLoginErr").hidden = false; }
+  });
+  $("tLogout").addEventListener("click", ()=>{ if(T.dirty && !confirm("保存していない評価があります。ログアウトしますか？")) return; T.dirty = false; T.f.Au.signOut(T.f.auth); });
+
+  function renderRooms(){
+    $("tRoom").innerHTML = T.rooms.map(r=>`<option value="${esc(r.id)}">${esc(r.title||"（名前なし）")}（${esc(r.id)}）${r.open?"":"・閉じている"}</option>`).join("");
+    $("tRoom").hidden = !T.rooms.length;
+    $("tRoom").value = T.room;
+    $("tNoRoom").hidden = !!T.rooms.length;
+    $("tRoomBox").hidden = !T.room;
+  }
+  $("tRoom").addEventListener("change", ()=>selectRoom($("tRoom").value));
+  function selectRoom(code){
+    stopRoomSubs(); T.room = code; T.works = []; T.evals = {}; lsW(LS_TROOM, code);
+    renderRooms(); renderRoom();
+    if(!code) return;
+    const F = T.f.F, db = T.f.db;
+    T.un.push(F.onSnapshot(F.query(F.collection(db, ROOT, code, "works"), F.where("ownerUid","==",T.uid)), snap=>{
+      T.works = snap.docs.map(d=>Object.assign({id:d.id}, d.data())); renderRoom(); renderDock();
+    }, e=>tErr(fbErr(e))));
+    T.un.push(F.onSnapshot(F.query(F.collection(db, ROOT, code, "evals"), F.where("ownerUid","==",T.uid)), snap=>{
+      T.evals = {}; snap.docs.forEach(d=>{ T.evals[d.id] = d.data(); }); renderRoom(); if(!T.dirty) renderDock();
+    }, e=>tErr(fbErr(e))));
+  }
+  $("tNewRoom").addEventListener("click", async()=>{
+    const title = (prompt("受付の名前（生徒にも見えます）\n例：1年1組 本立ての設計", "") || "").trim().slice(0,60);
+    if(!title) return;
+    tErr("");
+    try{
+      let code = "";
+      for(let i=0; i<8 && !code; i++){
+        const c = Array.from(crypto.getRandomValues(new Uint8Array(6)), b=>CODE_CH[b % CODE_CH.length]).join("");
+        if(!(await T.f.F.getDoc(T.f.F.doc(T.f.db, ROOT, c))).exists()) code = c;
+      }
+      if(!code) throw new Error("コードを作れませんでした");
+      const now = Date.now();
+      await T.f.F.setDoc(T.f.F.doc(T.f.db, ROOT, code), {v:1, ownerUid:T.uid, title, open:true, createdAt:now, updatedAt:now});
+      T.room = ""; selectRoom(code);
+      toast(`受付「${title}」をつくりました。コード ${code}`);
+    }catch(e){ tErr(fbErr(e)); }
+  });
+  const roomUrl = code=>location.origin + location.pathname + "?code=" + code;
+  function renderRoom(){
+    const r = T.rooms.find(x=>x.id===T.room);
+    $("tRoomBox").hidden = !r;
+    if(!r) return;
+    $("tCode").textContent = r.id;
+    $("tOpen").className = "tpill " + (r.open ? "open" : "closed");
+    $("tOpen").textContent = r.open ? "受付中" : "閉じている";
+    $("tUrl").textContent = roomUrl(r.id);
+    $("tToggleOpen").textContent = r.open ? "受付を閉じる（出し直しも止める）" : "受付を開く";
+    const ws = sorted(), done = ws.filter(w=>w.status==="done").length;
+    $("tCount").textContent = ws.length ? `提出 ${ws.length} 件（評価ずみ ${done}・まだ ${ws.length-done}）。行をおすと作品が開きます。` : "";
+    $("tRows").innerHTML = ws.length ? ws.map(w=>{
+      const ev = T.evals[w.id] || {}, [sc, sl] = stOf(w);
+      return `<tr data-w="${esc(w.id)}" class="${T.cur===w.id?"cur":""}">
+        <td>${esc(w.nen)}-${esc(w.kumi)}-${esc(w.ban)}</td><td>${esc(w.name)}</td><td class="wn">${esc(w.workName)}</td>
+        <td>${esc(fmtWhen(w.submittedAt))}${(w.count||1)>1?`<br><span class="hint">${w.count}回目</span>`:""}</td>
+        <td><span class="tpill ${sc}">${sl}</span></td>
+        ${KANTEN.map(([k])=>`<td class="abc">${esc(ev[k]||"")}</td>`).join("")}
+        <td>${w.comment?"✓":""}</td><td><button class="btn" data-open="${esc(w.id)}">開く</button></td></tr>`;
+    }).join("") : `<tr><td colspan="10" class="tempty">まだ提出はありません。生徒に受付コード <b>${esc(r.id)}</b> を知らせてください。</td></tr>`;
+  }
+  $("tRows").addEventListener("click", e=>{ const tr = e.target.closest("tr[data-w]"); if(tr) openWork(tr.dataset.w); });
+  $("tCopyUrl").addEventListener("click", async()=>{
+    try{ await navigator.clipboard.writeText($("tUrl").textContent); toast("生徒用URLをコピーしました"); }catch(e){ toast("コピーできませんでした。URLを選んでコピーしてください"); }
+  });
+  $("tToggleOpen").addEventListener("click", async()=>{
+    const r = T.rooms.find(x=>x.id===T.room); if(!r) return;
+    try{ await T.f.F.updateDoc(T.f.F.doc(T.f.db, ROOT, r.id), {open:!r.open, updatedAt:Date.now()}); }catch(e){ tErr(fbErr(e)); }
+  });
+  $("tDelRoom").addEventListener("click", async()=>{
+    const r = T.rooms.find(x=>x.id===T.room); if(!r) return;
+    if(!confirm(`受付「${r.title}」（${r.id}）と、提出 ${T.works.length} 件・評価をすべて消します。元に戻せません。\n先に「評価をCSVで書き出す」をしておくと安心です。消しますか？`)) return;
+    try{
+      const F = T.f.F, db = T.f.db;
+      for(const w of T.works){ await F.deleteDoc(F.doc(db, ROOT, r.id, "works", w.id)); }
+      for(const id of Object.keys(T.evals)){ await F.deleteDoc(F.doc(db, ROOT, r.id, "evals", id)); }
+      await F.deleteDoc(F.doc(db, ROOT, r.id));
+      closeWork(); T.room = ""; lsW(LS_TROOM, "");
+      toast("受付を消しました");
+    }catch(e){ tErr(fbErr(e)); }
+  });
+  $("tCsv").addEventListener("click", ()=>{
+    const r = T.rooms.find(x=>x.id===T.room); if(!r) return;
+    const q = v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
+    const head = ["受付","年","組","番","名前","作品名","提出日時","提出回数","状態",...KANTEN.map(k=>k[1]),"先生メモ","返したコメント"];
+    const rows = sorted().map(w=>{
+      const ev = T.evals[w.id] || {}, d = new Date(w.submittedAt||0);
+      return [r.title, w.nen, w.kumi, w.ban, w.name, w.workName, `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`,
+        w.count||1, stOf(w)[1], ...KANTEN.map(([k])=>ev[k]||""), ev.memo||"", w.comment||""];
+    });
+    const csv = "﻿" + [head, ...rows].map(row=>row.map(q).join(",")).join("\r\n");
+    download(new Blob([csv], {type:"text/csv"}), `木工設計_評価_${r.title.replace(/[\\/:*?"<>|]/g,"_")}.csv`);
+    toast("CSVを書き出しました（ダウンロードフォルダ）");
+  });
+
+  /* ---- 作品を開いて評価 ---- */
+  function closeWork(){ T.cur = null; T.dirty = false; renderDock(); }
+  function openWork(id){
+    if(T.dirty && id!==T.cur && !confirm("保存していない評価があります。保存せずに次の作品を開きますか？")) return;
+    const w = T.works.find(x=>x.id===id); if(!w) return;
+    let d = null; try{ d = JSON.parse(w.data); }catch(e){}
+    const sb = d && Array.isArray(d.boards) ? sanitizeBoards(d.boards) : null;
+    if(!sb || !sb.boards.length){ toast(`${whoOf(w)} の作品は読めませんでした`); return; }
+    undoStack.length = 0; redoStack.length = 0; editSession = false;
+    state.km = kmDefault(); state.purpose = ""; state.material = "スギ";
+    d.student = {nen:w.nen, kumi:w.kumi, ban:w.ban, name:w.name};
+    if(typeof w.workName==="string") d.workName = w.workName;
+    applyDesign(d, sb.boards);
+    T.cur = id; T.dirty = false;
+    renderDock(); renderRoom();
+    if(dlg.open) dlg.close();
+    $("tDock").classList.remove("min"); $("dkMin").textContent = "▾";
+  }
+  $("dkKanten").innerHTML = KANTEN.map(([k,l])=>`<div><span>${l}</span><span class="seg" role="radiogroup" aria-label="${l}">${["A","B","C"].map(v=>`<button type="button" role="radio" aria-checked="false" data-k="${k}" data-v="${v}">${v}</button>`).join("")}</span></div>`).join("");
+  let dkVal = {};
+  function paintKanten(){
+    document.querySelectorAll("#dkKanten button").forEach(b=>{ const on = dkVal[b.dataset.k]===b.dataset.v; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); });
+  }
+  $("dkKanten").addEventListener("click", e=>{
+    const b = e.target.closest("button[data-k]"); if(!b) return;
+    dkVal[b.dataset.k] = dkVal[b.dataset.k]===b.dataset.v ? "" : b.dataset.v;
+    T.dirty = true; paintKanten(); $("dkSaved").textContent = "まだ保存していません";
+  });
+  for(const id of ["dkMemo","dkComment"]) $(id).addEventListener("input", ()=>{ T.dirty = true; $("dkSaved").textContent = "まだ保存していません"; });
+  function renderDock(){
+    const w = T.cur && T.works.find(x=>x.id===T.cur);
+    $("dkEmpty").hidden = !!w; $("dkWork").hidden = !w;
+    if(!w){ $("dkTitle").textContent = T.cur ? "この提出は消されました" : "先生モード"; return; }
+    const [, sl] = stOf(w);
+    $("dkTitle").textContent = `${whoOf(w)}`;
+    $("dkWho").textContent = w.workName || "（作品名なし）";
+    $("dkMeta").textContent = `提出 ${fmtWhen(w.submittedAt)}・${w.count||1}回目・${sl}`;
+    if(!T.dirty){
+      const ev = T.evals[w.id] || {};
+      dkVal = {k1:ev.k1||"", k2:ev.k2||"", k3:ev.k3||""};
+      $("dkMemo").value = ev.memo || ""; $("dkComment").value = w.comment || "";
+      $("dkSaved").textContent = w.status==="done" ? "保存ずみ" : "";
+    }
+    paintKanten();
+    const ws = sorted(), i = ws.findIndex(x=>x.id===w.id);
+    $("dkPrev").disabled = i<=0; $("dkNext").disabled = i<0 || i>=ws.length-1;
+  }
+  async function saveEval(){
+    const w = T.works.find(x=>x.id===T.cur); if(!w) return false;
+    const F = T.f.F, db = T.f.db, now = Date.now(), comment = $("dkComment").value.trim().slice(0,2000);
+    try{
+      await F.setDoc(F.doc(db, ROOT, T.room, "evals", w.id), {ownerUid:T.uid, k1:dkVal.k1||"", k2:dkVal.k2||"", k3:dkVal.k3||"", memo:$("dkMemo").value.slice(0,1000), updatedAt:now}, {merge:true});
+      await F.updateDoc(F.doc(db, ROOT, T.room, "works", w.id), {comment, commentAt: comment!==(w.comment||"") ? now : (w.commentAt||0), status:"done"});
+      T.dirty = false; $("dkSaved").textContent = "✓ 保存しました"; return true;
+    }catch(e){ $("dkSaved").textContent = "⚠ " + fbErr(e); return false; }
+  }
+  function step(dir){
+    const ws = sorted(), i = ws.findIndex(x=>x.id===T.cur), nx = ws[i+dir];
+    if(nx) openWork(nx.id); else toast(dir>0 ? "これが最後の作品です" : "これが最初の作品です");
+  }
+  $("dkSave").addEventListener("click", saveEval);
+  $("dkSaveNext").addEventListener("click", async()=>{ if(await saveEval()) step(1); });
+  $("dkPrev").addEventListener("click", ()=>step(-1));
+  $("dkNext").addEventListener("click", ()=>step(1));
+  $("dkDel").addEventListener("click", async()=>{
+    const w = T.works.find(x=>x.id===T.cur); if(!w) return;
+    if(!confirm(`${whoOf(w)}「${w.workName}」の提出と評価を消します。元に戻せません。よいですか？\n（番号のまちがいで2つ出てしまったときなどに）`)) return;
+    try{
+      await T.f.F.deleteDoc(T.f.F.doc(T.f.db, ROOT, T.room, "works", w.id));
+      if(T.evals[w.id]) await T.f.F.deleteDoc(T.f.F.doc(T.f.db, ROOT, T.room, "evals", w.id));
+      T.dirty = false; T.cur = null; renderDock(); toast("提出を消しました");
+    }catch(e){ toast(fbErr(e)); }
+  });
+  window.addEventListener("beforeunload", e=>{ if(T.dirty){ e.preventDefault(); e.returnValue = ""; } });
+  tStart();
+}
 </script>
 </body>
 </html>
